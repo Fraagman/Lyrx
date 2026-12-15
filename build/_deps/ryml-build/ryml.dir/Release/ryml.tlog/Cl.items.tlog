@@ -1,0 +1,17 @@
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\common.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\ryml.dir\Release\common.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emit_buf.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\ryml.dir\Release\emit_buf.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emit_file.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\ryml.dir\Release\emit_file.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\node_type.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\ryml.dir\Release\node_type.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\parse.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\ryml.dir\Release\parse.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\reference_resolver.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\ryml.dir\Release\reference_resolver.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\scalar_style.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\ryml.dir\Release\scalar_style.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\tag.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\ryml.dir\Release\tag.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\tree.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\ryml.dir\Release\tree.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\version.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\ryml.dir\Release\src\c4\yml\version.cpp.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\base64.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\ryml.dir\Release\base64.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\error.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\ryml.dir\Release\error.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\format.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\ryml.dir\Release\format.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\language.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\ryml.dir\Release\language.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\memory_util.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\ryml.dir\Release\memory_util.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\utf.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\ryml.dir\Release\utf.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\version.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\ryml.dir\Release\ext\c4core.src\c4\version.cpp.obj

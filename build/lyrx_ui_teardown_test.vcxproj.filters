@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\tests\ui_teardown_test.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{B4555C0F-05BE-3962-8890-7AAEE28CA53E}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

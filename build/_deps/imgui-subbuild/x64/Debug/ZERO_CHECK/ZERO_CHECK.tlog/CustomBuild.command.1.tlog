@@ -1,0 +1,10 @@
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\IMGUI-SUBBUILD\CMAKEFILES\C2F9383F2B7D797A94AC36D236D1B7E6\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild -BC:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/imgui-populate.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

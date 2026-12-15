@@ -1,0 +1,46 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/CMakeFiles/imgui-populate"
+		},
+		{
+			"file" : "C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/CMakeFiles/c2f9383f2b7d797a94ac36d236d1b7e6/imgui-populate.rule"
+		},
+		{
+			"file" : "C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/CMakeFiles/190d325d0b75d2887a89675b549cd09e/imgui-populate-complete.rule"
+		},
+		{
+			"file" : "C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/CMakeFiles/95d0651cec75e0a1c5d10eb3b147a192/imgui-populate-build.rule"
+		},
+		{
+			"file" : "C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/CMakeFiles/95d0651cec75e0a1c5d10eb3b147a192/imgui-populate-configure.rule"
+		},
+		{
+			"file" : "C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/CMakeFiles/95d0651cec75e0a1c5d10eb3b147a192/imgui-populate-download.rule"
+		},
+		{
+			"file" : "C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/CMakeFiles/95d0651cec75e0a1c5d10eb3b147a192/imgui-populate-install.rule"
+		},
+		{
+			"file" : "C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/CMakeFiles/95d0651cec75e0a1c5d10eb3b147a192/imgui-populate-mkdir.rule"
+		},
+		{
+			"file" : "C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/CMakeFiles/95d0651cec75e0a1c5d10eb3b147a192/imgui-populate-patch.rule"
+		},
+		{
+			"file" : "C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/CMakeFiles/95d0651cec75e0a1c5d10eb3b147a192/imgui-populate-test.rule"
+		},
+		{
+			"file" : "C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/CMakeFiles/95d0651cec75e0a1c5d10eb3b147a192/imgui-populate-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"imgui-populate"
+		],
+		"name" : "imgui-populate"
+	}
+}

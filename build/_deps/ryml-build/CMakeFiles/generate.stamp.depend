@@ -1,0 +1,17 @@
+# CMake generation dependency list for this directory.
+C:/Program Files/CMake/share/cmake-4.4/Modules/CMakeDependentOption.cmake
+C:/Program Files/CMake/share/cmake-4.4/Modules/GNUInstallDirs.cmake
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-src/CMakeLists.txt
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-src/ext/c4core.cmake
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-src/proj/c4proj/ConfigurationTypes.cmake
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-src/proj/c4proj/CreateSourceGroup.cmake
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-src/proj/c4proj/GetFlags.cmake
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-src/proj/c4proj/PVS-Studio.cmake
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-src/proj/c4proj/PatchUtils.cmake
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-src/proj/c4proj/PrintVar.cmake
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-src/proj/c4proj/c4CatSources.cmake
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-src/proj/c4proj/c4Doxygen.cmake
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-src/proj/c4proj/c4GetTargetPropertyRecursive.cmake
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-src/proj/c4proj/c4Project.cmake
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-src/proj/c4proj/c4StaticAnalysis.cmake
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-src/proj/compat.cmake

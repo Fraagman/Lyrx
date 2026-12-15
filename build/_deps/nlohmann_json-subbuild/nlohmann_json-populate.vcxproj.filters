@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\nlohmann_json-subbuild\CMakeFiles\db616dfa63dff5f02d97760e710b49e9\nlohmann_json-populate-mkdir.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\nlohmann_json-subbuild\CMakeFiles\db616dfa63dff5f02d97760e710b49e9\nlohmann_json-populate-download.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\nlohmann_json-subbuild\CMakeFiles\db616dfa63dff5f02d97760e710b49e9\nlohmann_json-populate-update.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\nlohmann_json-subbuild\CMakeFiles\db616dfa63dff5f02d97760e710b49e9\nlohmann_json-populate-patch.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\nlohmann_json-subbuild\CMakeFiles\db616dfa63dff5f02d97760e710b49e9\nlohmann_json-populate-configure.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\nlohmann_json-subbuild\CMakeFiles\db616dfa63dff5f02d97760e710b49e9\nlohmann_json-populate-build.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\nlohmann_json-subbuild\CMakeFiles\db616dfa63dff5f02d97760e710b49e9\nlohmann_json-populate-install.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\nlohmann_json-subbuild\CMakeFiles\db616dfa63dff5f02d97760e710b49e9\nlohmann_json-populate-test.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\nlohmann_json-subbuild\CMakeFiles\07aaf90f82c7e53bf20154601ddc95db\nlohmann_json-populate-complete.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\nlohmann_json-subbuild\CMakeFiles\a0591f9239f863655afcca1b70e9b8ef\nlohmann_json-populate.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\nlohmann_json-subbuild\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\nlohmann_json-subbuild\CMakeFiles\nlohmann_json-populate" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{5CA1178B-C42D-3977-BE3F-B6B28F8D2120}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

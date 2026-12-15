@@ -1,0 +1,32 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <ProjectOutputs>
+    <ProjectOutput>
+      <FullPath>C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\x64\Release\ZERO_CHECK</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
+      <FullPath>C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\Release\Lyrx.exe</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
+      <FullPath>C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\Release\lyrx_config_presets_test.exe</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
+      <FullPath>C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\Release\lyrx_core_smoke.exe</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
+      <FullPath>C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\Release\lyrx_lyrics_media_test.exe</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
+      <FullPath>C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\Release\lyrx_milestone5_audit_test.exe</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
+      <FullPath>C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\Release\lyrx_ui_teardown_test.exe</FullPath>
+    </ProjectOutput>
+    <ProjectOutput>
+      <FullPath>C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\x64\Release\ALL_BUILD</FullPath>
+    </ProjectOutput>
+  </ProjectOutputs>
+  <ContentFiles />
+  <SatelliteDlls />
+  <NonRecipeFileRefs />
+</Project>

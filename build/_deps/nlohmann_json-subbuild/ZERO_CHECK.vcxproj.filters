@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\nlohmann_json-subbuild\CMakeFiles\a0591f9239f863655afcca1b70e9b8ef\generate.stamp.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{5CA1178B-C42D-3977-BE3F-B6B28F8D2120}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

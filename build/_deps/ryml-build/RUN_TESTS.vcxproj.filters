@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\CMakeFiles\82b81752e2c231d2de470e0075b4b120\RUN_TESTS_force.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{D8CDC332-48F9-3E51-8B25-5DB269484A9E}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

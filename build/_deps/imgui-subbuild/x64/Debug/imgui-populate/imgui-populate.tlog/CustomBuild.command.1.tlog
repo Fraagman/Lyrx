@@ -1,0 +1,152 @@
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\IMGUI-SUBBUILD\CMAKEFILES\95D0651CEC75E0A1C5D10EB3B147A192\IMGUI-POPULATE-MKDIR.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -Dcfgdir=/Debug -P C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/imgui-populate-prefix/tmp/imgui-populate-mkdirs.cmake
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/Debug/imgui-populate-mkdir
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\IMGUI-SUBBUILD\CMAKEFILES\95D0651CEC75E0A1C5D10EB3B147A192\IMGUI-POPULATE-DOWNLOAD.RULE
+setlocal
+cd C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps
+if %errorlevel% neq 0 goto :cmEnd
+C:
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -DCMAKE_MESSAGE_LOG_LEVEL=VERBOSE -P C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/download-imgui-populate.cmake
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -DCMAKE_MESSAGE_LOG_LEVEL=VERBOSE -P C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/verify-imgui-populate.cmake
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -DCMAKE_MESSAGE_LOG_LEVEL=VERBOSE -P C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/extract-imgui-populate.cmake
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/Debug/imgui-populate-download
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\IMGUI-SUBBUILD\CMAKEFILES\95D0651CEC75E0A1C5D10EB3B147A192\IMGUI-POPULATE-UPDATE.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -E echo_append
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/Debug/imgui-populate-update
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\IMGUI-SUBBUILD\CMAKEFILES\95D0651CEC75E0A1C5D10EB3B147A192\IMGUI-POPULATE-PATCH.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -E echo_append
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/Debug/imgui-populate-patch
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\IMGUI-SUBBUILD\CMAKEFILES\95D0651CEC75E0A1C5D10EB3B147A192\IMGUI-POPULATE-CONFIGURE.RULE
+setlocal
+cd C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\imgui-build
+if %errorlevel% neq 0 goto :cmEnd
+C:
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E echo_append
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/Debug/imgui-populate-configure
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\IMGUI-SUBBUILD\CMAKEFILES\95D0651CEC75E0A1C5D10EB3B147A192\IMGUI-POPULATE-BUILD.RULE
+setlocal
+cd C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\imgui-build
+if %errorlevel% neq 0 goto :cmEnd
+C:
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E echo_append
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/Debug/imgui-populate-build
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\IMGUI-SUBBUILD\CMAKEFILES\95D0651CEC75E0A1C5D10EB3B147A192\IMGUI-POPULATE-INSTALL.RULE
+setlocal
+cd C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\imgui-build
+if %errorlevel% neq 0 goto :cmEnd
+C:
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E echo_append
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/Debug/imgui-populate-install
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\IMGUI-SUBBUILD\CMAKEFILES\95D0651CEC75E0A1C5D10EB3B147A192\IMGUI-POPULATE-TEST.RULE
+setlocal
+cd C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\imgui-build
+if %errorlevel% neq 0 goto :cmEnd
+C:
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E echo_append
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/Debug/imgui-populate-test
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\IMGUI-SUBBUILD\CMAKEFILES\190D325D0B75D2887A89675B549CD09E\IMGUI-POPULATE-COMPLETE.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -E make_directory C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/CMakeFiles/Debug
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/CMakeFiles/Debug/imgui-populate-complete
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/imgui-populate-prefix/src/imgui-populate-stamp/Debug/imgui-populate-done
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\IMGUI-SUBBUILD\CMAKEFILES\C2F9383F2B7D797A94AC36D236D1B7E6\IMGUI-POPULATE.RULE
+setlocal
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\IMGUI-SUBBUILD\CMAKELISTS.TXT
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild -BC:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild --check-stamp-file C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/imgui-subbuild/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

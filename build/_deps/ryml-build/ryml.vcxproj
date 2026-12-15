@@ -1,0 +1,424 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <PreferredToolArchitecture>x64</PreferredToolArchitecture>
+  </PropertyGroup>
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="MinSizeRel|x64">
+      <Configuration>MinSizeRel</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="RelWithDebInfo|x64">
+      <Configuration>RelWithDebInfo</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{683F6017-54D1-3E7E-B631-873200E37D2C}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0.26100.0</WindowsTargetPlatformVersion>
+    <Platform>x64</Platform>
+    <ProjectName>ryml</ProjectName>
+    <VCProjectUpgraderObjectName>NoUpgrade</VCProjectUpgraderObjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+    <PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>10.0.20506.1</_ProjectFileVersion>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\Debug\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">ryml.dir\Debug\</IntDir>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">ryml</TargetName>
+    <TargetExt Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">.lib</TargetExt>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\Release\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|x64'">ryml.dir\Release\</IntDir>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">ryml</TargetName>
+    <TargetExt Condition="'$(Configuration)|$(Platform)'=='Release|x64'">.lib</TargetExt>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\MinSizeRel\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">ryml.dir\MinSizeRel\</IntDir>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">ryml</TargetName>
+    <TargetExt Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">.lib</TargetExt>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\RelWithDebInfo\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">ryml.dir\RelWithDebInfo\</IntDir>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">ryml</TargetName>
+    <TargetExt Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">.lib</TargetExt>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <BufferSecurityCheck></BufferSecurityCheck>
+      <CallingConvention></CallingConvention>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <FloatingPointModel></FloatingPointModel>
+      <ForceConformanceInForLoopScope></ForceConformanceInForLoopScope>
+      <InlineFunctionExpansion>Disabled</InlineFunctionExpansion>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <MinimalRebuild></MinimalRebuild>
+      <Optimization>Disabled</Optimization>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <RemoveUnreferencedCodeData></RemoveUnreferencedCodeData>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <SupportJustMyCode></SupportJustMyCode>
+      <TreatWChar_tAsBuiltInType></TreatWChar_tAsBuiltInType>
+      <UseFullPaths>false</UseFullPaths>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;CMAKE_INTDIR="Debug"</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)</ObjectFileName>
+      <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_DEBUG;_WINDOWS;CMAKE_INTDIR=\"Debug\"</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <Midl>
+      <AdditionalIncludeDirectories>C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
+      <HeaderFileName>%(Filename).h</HeaderFileName>
+      <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
+      <InterfaceIdentifierFileName>%(Filename)_i.c</InterfaceIdentifierFileName>
+      <ProxyFileName>%(Filename)_p.c</ProxyFileName>
+    </Midl>
+    <Lib>
+      <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <BufferSecurityCheck></BufferSecurityCheck>
+      <CallingConvention></CallingConvention>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <FloatingPointModel></FloatingPointModel>
+      <ForceConformanceInForLoopScope></ForceConformanceInForLoopScope>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <MinimalRebuild></MinimalRebuild>
+      <Optimization>MaxSpeed</Optimization>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <RemoveUnreferencedCodeData></RemoveUnreferencedCodeData>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <SupportJustMyCode></SupportJustMyCode>
+      <TreatWChar_tAsBuiltInType></TreatWChar_tAsBuiltInType>
+      <UseFullPaths>false</UseFullPaths>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR="Release"</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)</ObjectFileName>
+      <DebugInformationFormat>
+      </DebugInformationFormat>
+      <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"Release\"</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <Midl>
+      <AdditionalIncludeDirectories>C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
+      <HeaderFileName>%(Filename).h</HeaderFileName>
+      <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
+      <InterfaceIdentifierFileName>%(Filename)_i.c</InterfaceIdentifierFileName>
+      <ProxyFileName>%(Filename)_p.c</ProxyFileName>
+    </Midl>
+    <Lib>
+      <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <BufferSecurityCheck></BufferSecurityCheck>
+      <CallingConvention></CallingConvention>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <FloatingPointModel></FloatingPointModel>
+      <ForceConformanceInForLoopScope></ForceConformanceInForLoopScope>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <MinimalRebuild></MinimalRebuild>
+      <Optimization>MinSpace</Optimization>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <RemoveUnreferencedCodeData></RemoveUnreferencedCodeData>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <SupportJustMyCode></SupportJustMyCode>
+      <TreatWChar_tAsBuiltInType></TreatWChar_tAsBuiltInType>
+      <UseFullPaths>false</UseFullPaths>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR="MinSizeRel"</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)</ObjectFileName>
+      <DebugInformationFormat>
+      </DebugInformationFormat>
+      <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"MinSizeRel\"</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <Midl>
+      <AdditionalIncludeDirectories>C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
+      <HeaderFileName>%(Filename).h</HeaderFileName>
+      <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
+      <InterfaceIdentifierFileName>%(Filename)_i.c</InterfaceIdentifierFileName>
+      <ProxyFileName>%(Filename)_p.c</ProxyFileName>
+    </Midl>
+    <Lib>
+      <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AssemblerListingLocation>$(IntDir)</AssemblerListingLocation>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <BufferSecurityCheck></BufferSecurityCheck>
+      <CallingConvention></CallingConvention>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <FloatingPointModel></FloatingPointModel>
+      <ForceConformanceInForLoopScope></ForceConformanceInForLoopScope>
+      <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <MinimalRebuild></MinimalRebuild>
+      <Optimization>MaxSpeed</Optimization>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <RemoveUnreferencedCodeData></RemoveUnreferencedCodeData>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <SupportJustMyCode></SupportJustMyCode>
+      <TreatWChar_tAsBuiltInType></TreatWChar_tAsBuiltInType>
+      <UseFullPaths>false</UseFullPaths>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR="RelWithDebInfo"</PreprocessorDefinitions>
+      <ObjectFileName>$(IntDir)</ObjectFileName>
+      <ScanSourceForModuleDependencies>false</ScanSourceForModuleDependencies>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions);WIN32;_WINDOWS;NDEBUG;CMAKE_INTDIR=\"RelWithDebInfo\"</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <Midl>
+      <AdditionalIncludeDirectories>C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <OutputDirectory>$(ProjectDir)/$(IntDir)</OutputDirectory>
+      <HeaderFileName>%(Filename).h</HeaderFileName>
+      <TypeLibraryName>%(Filename).tlb</TypeLibraryName>
+      <InterfaceIdentifierFileName>%(Filename)_i.c</InterfaceIdentifierFileName>
+      <ProxyFileName>%(Filename)_p.c</ProxyFileName>
+    </Midl>
+    <Lib>
+      <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
+    </Lib>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\CMakeLists.txt">
+      <UseUtf8Encoding>Always</UseUtf8Encoding>
+      <Message Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Building Custom Rule C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-src/CMakeLists.txt</Message>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/omrai/OneDrive/Documents/GitHub/Lyrx -BC:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build --check-stamp-file C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-build/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd</Command>
+      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\Program Files\CMake\share\cmake-4.4\Modules\CMakeDependentOption.cmake;C:\Program Files\CMake\share\cmake-4.4\Modules\GNUInstallDirs.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\ConfigurationTypes.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\CreateSourceGroup.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\GetFlags.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\PVS-Studio.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\PatchUtils.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\PrintVar.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\c4CatSources.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\c4Doxygen.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\c4GetTargetPropertyRecursive.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\c4Project.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\c4StaticAnalysis.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\compat.cmake;%(AdditionalInputs)</AdditionalInputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\CMakeFiles\generate.stamp</Outputs>
+      <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</LinkObjects>
+      <Message Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Building Custom Rule C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-src/CMakeLists.txt</Message>
+      <Command Condition="'$(Configuration)|$(Platform)'=='Release|x64'">setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/omrai/OneDrive/Documents/GitHub/Lyrx -BC:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build --check-stamp-file C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-build/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd</Command>
+      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\Program Files\CMake\share\cmake-4.4\Modules\CMakeDependentOption.cmake;C:\Program Files\CMake\share\cmake-4.4\Modules\GNUInstallDirs.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\ConfigurationTypes.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\CreateSourceGroup.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\GetFlags.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\PVS-Studio.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\PatchUtils.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\PrintVar.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\c4CatSources.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\c4Doxygen.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\c4GetTargetPropertyRecursive.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\c4Project.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\c4StaticAnalysis.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\compat.cmake;%(AdditionalInputs)</AdditionalInputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\CMakeFiles\generate.stamp</Outputs>
+      <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</LinkObjects>
+      <Message Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">Building Custom Rule C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-src/CMakeLists.txt</Message>
+      <Command Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/omrai/OneDrive/Documents/GitHub/Lyrx -BC:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build --check-stamp-file C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-build/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd</Command>
+      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">C:\Program Files\CMake\share\cmake-4.4\Modules\CMakeDependentOption.cmake;C:\Program Files\CMake\share\cmake-4.4\Modules\GNUInstallDirs.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\ConfigurationTypes.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\CreateSourceGroup.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\GetFlags.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\PVS-Studio.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\PatchUtils.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\PrintVar.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\c4CatSources.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\c4Doxygen.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\c4GetTargetPropertyRecursive.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\c4Project.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\c4StaticAnalysis.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\compat.cmake;%(AdditionalInputs)</AdditionalInputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\CMakeFiles\generate.stamp</Outputs>
+      <LinkObjects Condition="'$(Configuration)|$(Platform)'=='MinSizeRel|x64'">false</LinkObjects>
+      <Message Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">Building Custom Rule C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-src/CMakeLists.txt</Message>
+      <Command Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/omrai/OneDrive/Documents/GitHub/Lyrx -BC:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build --check-stamp-file C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-build/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal &amp; call :cmErrorLevel %errorlevel% &amp; goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd</Command>
+      <AdditionalInputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">C:\Program Files\CMake\share\cmake-4.4\Modules\CMakeDependentOption.cmake;C:\Program Files\CMake\share\cmake-4.4\Modules\GNUInstallDirs.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\ConfigurationTypes.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\CreateSourceGroup.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\GetFlags.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\PVS-Studio.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\PatchUtils.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\PrintVar.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\c4CatSources.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\c4Doxygen.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\c4GetTargetPropertyRecursive.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\c4Project.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\c4proj\c4StaticAnalysis.cmake;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\proj\compat.cmake;%(AdditionalInputs)</AdditionalInputs>
+      <Outputs Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build\CMakeFiles\generate.stamp</Outputs>
+      <LinkObjects Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">false</LinkObjects>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\ryml.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\ryml_std.hpp" />
+    <Natvis Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\ryml.natvis">
+    </Natvis>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\detail\checks.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\detail\dbgprint.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\detail\print.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\detail\stack.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\common.hpp" />
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\common.cpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emit.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emit_buf.hpp" />
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emit_buf.cpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emit_container.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emit_file.hpp" />
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emit_file.cpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emit_options.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emit_ostream.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emitter.def.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emitter.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\error.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\error.def.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\escape_scalar.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\event_handler_stack.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\event_handler_tree.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\file.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\filter_processor.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\fwd.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\export.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\node.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\node_type.hpp" />
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\node_type.cpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\parser_state.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\parse.hpp" />
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\parse.cpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\parse_engine.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\parse_engine.def.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\parse_options.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\reference_resolver.hpp" />
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\reference_resolver.cpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\scalar_charconv.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\scalar_style.hpp" />
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\scalar_style.cpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\std\map.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\std\std.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\std\string.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\std\vector.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\tag.hpp" />
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\tag.cpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\tree.hpp" />
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\tree.cpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\version.hpp" />
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\version.cpp">
+      <ObjectFileName>$(IntDir)src/c4/yml/version.cpp.obj</ObjectFileName>
+    </ClCompile>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\writer.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\writer_buf.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\writer_file.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\writer_ostream.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\yml.hpp" />
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\base64.cpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\base64.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\blob.hpp" />
+    <Natvis Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\c4core.natvis">
+    </Natvis>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\charconv.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\compiler.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\config.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\cpu.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\dump.hpp" />
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\error.cpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\error.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\export.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\ext\debugbreak\debugbreak.h" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\ext\fast_float.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\ext\fast_float_all.h" />
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\format.cpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\format.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\format_base64.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\gcc-4.8.hpp" />
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\language.cpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\language.hpp" />
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\memory_util.cpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\memory_util.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\platform.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\preprocessor.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\std\span_fwd.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\std\span.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\std\std_fwd.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\std\std.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\std\string_fwd.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\std\string.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\std\string_view_fwd.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\std\string_view.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\std\vector_fwd.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\std\vector.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\substr.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\substr_fwd.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\types.hpp" />
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\utf.cpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\utf.hpp" />
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\version.cpp">
+      <ObjectFileName>$(IntDir)ext/c4core.src/c4/version.cpp.obj</ObjectFileName>
+    </ClCompile>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\version.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\windows.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\windows_push.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\windows_pop.hpp" />
+  </ItemGroup>
+  <ItemGroup />
+  <ItemGroup>
+    <ProjectReference Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\ZERO_CHECK.vcxproj">
+      <Project>{CE9D6A48-6914-309A-9985-775543DB2DAE}</Project>
+      <Name>ZERO_CHECK</Name>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

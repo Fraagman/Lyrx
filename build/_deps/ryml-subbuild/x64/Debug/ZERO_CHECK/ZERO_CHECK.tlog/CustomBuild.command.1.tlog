@@ -1,0 +1,10 @@
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\RYML-SUBBUILD\CMAKEFILES\A42E1C05EB78DFFEE8364E9FB905265D\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild -BC:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/ryml-populate.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

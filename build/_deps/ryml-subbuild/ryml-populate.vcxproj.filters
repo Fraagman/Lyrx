@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-subbuild\CMakeFiles\3a9dd3339859897ca75846c4e02f734b\ryml-populate-mkdir.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-subbuild\CMakeFiles\3a9dd3339859897ca75846c4e02f734b\ryml-populate-download.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-subbuild\CMakeFiles\3a9dd3339859897ca75846c4e02f734b\ryml-populate-update.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-subbuild\CMakeFiles\3a9dd3339859897ca75846c4e02f734b\ryml-populate-patch.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-subbuild\CMakeFiles\3a9dd3339859897ca75846c4e02f734b\ryml-populate-configure.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-subbuild\CMakeFiles\3a9dd3339859897ca75846c4e02f734b\ryml-populate-build.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-subbuild\CMakeFiles\3a9dd3339859897ca75846c4e02f734b\ryml-populate-install.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-subbuild\CMakeFiles\3a9dd3339859897ca75846c4e02f734b\ryml-populate-test.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-subbuild\CMakeFiles\9ec34aee5f0b17e2f166990eef9c94df\ryml-populate-complete.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-subbuild\CMakeFiles\a42e1c05eb78dffee8364e9fb905265d\ryml-populate.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-subbuild\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-subbuild\CMakeFiles\ryml-populate" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{62E706A0-3BD9-39AD-8FFF-3EDA827A35B9}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

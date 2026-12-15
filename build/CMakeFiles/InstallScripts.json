@@ -1,0 +1,9 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/cmake_install.cmake",
+		"C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/nlohmann_json-build/cmake_install.cmake",
+		"C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-build/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

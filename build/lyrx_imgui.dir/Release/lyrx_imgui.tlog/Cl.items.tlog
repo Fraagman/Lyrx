@@ -1,0 +1,6 @@
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\imgui-src\imgui.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\lyrx_imgui.dir\Release\imgui.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\imgui-src\imgui_draw.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\lyrx_imgui.dir\Release\imgui_draw.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\imgui-src\imgui_tables.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\lyrx_imgui.dir\Release\imgui_tables.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\imgui-src\imgui_widgets.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\lyrx_imgui.dir\Release\imgui_widgets.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\imgui-src\backends\imgui_impl_win32.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\lyrx_imgui.dir\Release\imgui_impl_win32.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\imgui-src\backends\imgui_impl_dx11.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\lyrx_imgui.dir\Release\imgui_impl_dx11.obj

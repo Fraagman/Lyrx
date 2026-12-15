@@ -1,0 +1,7 @@
+[14:55:21.892] [INFO ] [Main] Lyrx starting (portable=true, dpiPerMonitorV2=true, awareness=2)
+[14:55:21.957] [INFO ] [App] DirectComposition window launched (680x148, DPI=96)
+[14:55:21.958] [INFO ] [Config] No existing config found; using first-launch defaults.
+[14:55:21.982] [INFO ] [SMTC] SMTC worker thread initialized (MTA)
+[14:55:21.982] [INFO ] [Lyrics] Lyrics worker thread started
+[14:55:22.012] [INFO ] [SMTC] Bound SMTC session: Spotify.exe
+[14:55:22.013] [INFO ] [SMTC] Track: "Frank Ocean" - "Pink + White" (app=Spotify.exe, duration=184516ms)

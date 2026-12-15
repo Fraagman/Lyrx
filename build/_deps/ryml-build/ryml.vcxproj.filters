@@ -1,0 +1,330 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\common.cpp">
+      <Filter>c4\yml</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emit_buf.cpp">
+      <Filter>c4\yml</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emit_file.cpp">
+      <Filter>c4\yml</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\node_type.cpp">
+      <Filter>c4\yml</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\parse.cpp">
+      <Filter>c4\yml</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\reference_resolver.cpp">
+      <Filter>c4\yml</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\scalar_style.cpp">
+      <Filter>c4\yml</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\tag.cpp">
+      <Filter>c4\yml</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\tree.cpp">
+      <Filter>c4\yml</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\version.cpp">
+      <Filter>c4\yml</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\base64.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\error.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\format.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\language.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\memory_util.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\utf.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\version.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\ryml.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\ryml_std.hpp" />
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\detail\checks.hpp">
+      <Filter>c4\yml\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\detail\dbgprint.hpp">
+      <Filter>c4\yml\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\detail\print.hpp">
+      <Filter>c4\yml\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\detail\stack.hpp">
+      <Filter>c4\yml\detail</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\common.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emit.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emit_buf.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emit_container.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emit_file.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emit_options.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emit_ostream.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emitter.def.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\emitter.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\error.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\error.def.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\escape_scalar.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\event_handler_stack.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\event_handler_tree.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\file.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\filter_processor.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\fwd.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\export.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\node.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\node_type.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\parser_state.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\parse.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\parse_engine.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\parse_engine.def.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\parse_options.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\reference_resolver.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\scalar_charconv.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\scalar_style.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\std\map.hpp">
+      <Filter>c4\yml\std</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\std\std.hpp">
+      <Filter>c4\yml\std</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\std\string.hpp">
+      <Filter>c4\yml\std</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\std\vector.hpp">
+      <Filter>c4\yml\std</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\tag.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\tree.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\version.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\writer.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\writer_buf.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\writer_file.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\writer_ostream.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\c4\yml\yml.hpp">
+      <Filter>c4\yml</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\base64.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\blob.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\charconv.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\compiler.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\config.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\cpu.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\dump.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\error.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\export.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\ext\debugbreak\debugbreak.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\ext\fast_float.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\ext\fast_float_all.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\format.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\format_base64.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\gcc-4.8.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\language.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\memory_util.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\platform.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\preprocessor.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\std\span_fwd.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\std\span.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\std\std_fwd.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\std\std.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\std\string_fwd.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\std\string.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\std\string_view_fwd.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\std\string_view.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\std\vector_fwd.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\std\vector.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\substr.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\substr_fwd.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\types.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\utf.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\version.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\windows.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\windows_push.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\windows_pop.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Natvis Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\src\ryml.natvis" />
+    <Natvis Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-src\ext\c4core.src\c4\c4core.natvis" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{606D093C-6A46-33EE-BD45-6E888790F840}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{B4555C0F-05BE-3962-8890-7AAEE28CA53E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="c4">
+      <UniqueIdentifier>{C481CABC-DD92-3B33-B0EA-6AF6A3181AFA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="c4\yml">
+      <UniqueIdentifier>{229B6576-28A1-3D46-A19C-BA962601A1FC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="c4\yml\detail">
+      <UniqueIdentifier>{52BF1D90-5C42-35E5-8715-72A0ED1AA2CD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="c4\yml\std">
+      <UniqueIdentifier>{70CCE674-98F5-3205-97AE-67903BBAAC18}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

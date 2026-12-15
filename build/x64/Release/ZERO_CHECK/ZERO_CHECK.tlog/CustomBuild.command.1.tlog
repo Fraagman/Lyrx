@@ -1,0 +1,10 @@
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\CMAKEFILES\B074DB4069CB77EF898ACDC5E7ED647B\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/omrai/OneDrive/Documents/GitHub/Lyrx -BC:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/Lyrx.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

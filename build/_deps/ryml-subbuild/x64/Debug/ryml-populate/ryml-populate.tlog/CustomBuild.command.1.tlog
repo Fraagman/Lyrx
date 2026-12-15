@@ -1,0 +1,152 @@
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\RYML-SUBBUILD\CMAKEFILES\3A9DD3339859897CA75846C4E02F734B\RYML-POPULATE-MKDIR.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -Dcfgdir=/Debug -P C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/ryml-populate-prefix/tmp/ryml-populate-mkdirs.cmake
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/ryml-populate-prefix/src/ryml-populate-stamp/Debug/ryml-populate-mkdir
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\RYML-SUBBUILD\CMAKEFILES\3A9DD3339859897CA75846C4E02F734B\RYML-POPULATE-DOWNLOAD.RULE
+setlocal
+cd C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps
+if %errorlevel% neq 0 goto :cmEnd
+C:
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -DCMAKE_MESSAGE_LOG_LEVEL=VERBOSE -P C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/ryml-populate-prefix/src/ryml-populate-stamp/download-ryml-populate.cmake
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -DCMAKE_MESSAGE_LOG_LEVEL=VERBOSE -P C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/ryml-populate-prefix/src/ryml-populate-stamp/verify-ryml-populate.cmake
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -DCMAKE_MESSAGE_LOG_LEVEL=VERBOSE -P C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/ryml-populate-prefix/src/ryml-populate-stamp/extract-ryml-populate.cmake
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/ryml-populate-prefix/src/ryml-populate-stamp/Debug/ryml-populate-download
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\RYML-SUBBUILD\CMAKEFILES\3A9DD3339859897CA75846C4E02F734B\RYML-POPULATE-UPDATE.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -E echo_append
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/ryml-populate-prefix/src/ryml-populate-stamp/Debug/ryml-populate-update
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\RYML-SUBBUILD\CMAKEFILES\3A9DD3339859897CA75846C4E02F734B\RYML-POPULATE-PATCH.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -E echo_append
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/ryml-populate-prefix/src/ryml-populate-stamp/Debug/ryml-populate-patch
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\RYML-SUBBUILD\CMAKEFILES\3A9DD3339859897CA75846C4E02F734B\RYML-POPULATE-CONFIGURE.RULE
+setlocal
+cd C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build
+if %errorlevel% neq 0 goto :cmEnd
+C:
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E echo_append
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/ryml-populate-prefix/src/ryml-populate-stamp/Debug/ryml-populate-configure
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\RYML-SUBBUILD\CMAKEFILES\3A9DD3339859897CA75846C4E02F734B\RYML-POPULATE-BUILD.RULE
+setlocal
+cd C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build
+if %errorlevel% neq 0 goto :cmEnd
+C:
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E echo_append
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/ryml-populate-prefix/src/ryml-populate-stamp/Debug/ryml-populate-build
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\RYML-SUBBUILD\CMAKEFILES\3A9DD3339859897CA75846C4E02F734B\RYML-POPULATE-INSTALL.RULE
+setlocal
+cd C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build
+if %errorlevel% neq 0 goto :cmEnd
+C:
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E echo_append
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/ryml-populate-prefix/src/ryml-populate-stamp/Debug/ryml-populate-install
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\RYML-SUBBUILD\CMAKEFILES\3A9DD3339859897CA75846C4E02F734B\RYML-POPULATE-TEST.RULE
+setlocal
+cd C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\ryml-build
+if %errorlevel% neq 0 goto :cmEnd
+C:
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E echo_append
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/ryml-populate-prefix/src/ryml-populate-stamp/Debug/ryml-populate-test
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\RYML-SUBBUILD\CMAKEFILES\9EC34AEE5F0B17E2F166990EEF9C94DF\RYML-POPULATE-COMPLETE.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -E make_directory C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/CMakeFiles/Debug
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/CMakeFiles/Debug/ryml-populate-complete
+if %errorlevel% neq 0 goto :cmEnd
+"C:\Program Files\CMake\bin\cmake.exe" -E touch C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/ryml-populate-prefix/src/ryml-populate-stamp/Debug/ryml-populate-done
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\RYML-SUBBUILD\CMAKEFILES\A42E1C05EB78DFFEE8364E9FB905265D\RYML-POPULATE.RULE
+setlocal
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
+^C:\USERS\OMRAI\ONEDRIVE\DOCUMENTS\GITHUB\LYRX\BUILD\_DEPS\RYML-SUBBUILD\CMAKELISTS.TXT
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild -BC:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild --check-stamp-file C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/CMakeFiles/generate.stamp
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

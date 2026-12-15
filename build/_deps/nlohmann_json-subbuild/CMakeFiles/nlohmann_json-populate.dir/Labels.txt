@@ -1,0 +1,14 @@
+# Target labels
+ nlohmann_json-populate
+# Source files and their labels
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/nlohmann_json-subbuild/CMakeFiles/nlohmann_json-populate
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/nlohmann_json-subbuild/CMakeFiles/a0591f9239f863655afcca1b70e9b8ef/nlohmann_json-populate.rule
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/nlohmann_json-subbuild/CMakeFiles/07aaf90f82c7e53bf20154601ddc95db/nlohmann_json-populate-complete.rule
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/nlohmann_json-subbuild/CMakeFiles/db616dfa63dff5f02d97760e710b49e9/nlohmann_json-populate-build.rule
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/nlohmann_json-subbuild/CMakeFiles/db616dfa63dff5f02d97760e710b49e9/nlohmann_json-populate-configure.rule
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/nlohmann_json-subbuild/CMakeFiles/db616dfa63dff5f02d97760e710b49e9/nlohmann_json-populate-download.rule
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/nlohmann_json-subbuild/CMakeFiles/db616dfa63dff5f02d97760e710b49e9/nlohmann_json-populate-install.rule
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/nlohmann_json-subbuild/CMakeFiles/db616dfa63dff5f02d97760e710b49e9/nlohmann_json-populate-mkdir.rule
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/nlohmann_json-subbuild/CMakeFiles/db616dfa63dff5f02d97760e710b49e9/nlohmann_json-populate-patch.rule
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/nlohmann_json-subbuild/CMakeFiles/db616dfa63dff5f02d97760e710b49e9/nlohmann_json-populate-test.rule
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/nlohmann_json-subbuild/CMakeFiles/db616dfa63dff5f02d97760e710b49e9/nlohmann_json-populate-update.rule

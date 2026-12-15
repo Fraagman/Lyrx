@@ -1,0 +1,14 @@
+# Target labels
+ ryml-populate
+# Source files and their labels
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/CMakeFiles/ryml-populate
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/CMakeFiles/a42e1c05eb78dffee8364e9fb905265d/ryml-populate.rule
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/CMakeFiles/9ec34aee5f0b17e2f166990eef9c94df/ryml-populate-complete.rule
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/CMakeFiles/3a9dd3339859897ca75846c4e02f734b/ryml-populate-build.rule
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/CMakeFiles/3a9dd3339859897ca75846c4e02f734b/ryml-populate-configure.rule
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/CMakeFiles/3a9dd3339859897ca75846c4e02f734b/ryml-populate-download.rule
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/CMakeFiles/3a9dd3339859897ca75846c4e02f734b/ryml-populate-install.rule
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/CMakeFiles/3a9dd3339859897ca75846c4e02f734b/ryml-populate-mkdir.rule
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/CMakeFiles/3a9dd3339859897ca75846c4e02f734b/ryml-populate-patch.rule
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/CMakeFiles/3a9dd3339859897ca75846c4e02f734b/ryml-populate-test.rule
+C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/_deps/ryml-subbuild/CMakeFiles/3a9dd3339859897ca75846c4e02f734b/ryml-populate-update.rule
