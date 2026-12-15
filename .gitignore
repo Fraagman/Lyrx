@@ -1,0 +1,16 @@
+# CMake & Visual Studio build outputs
+build/
+out/
+dist/
+.vs/
+*.user
+*.suo
+*.sln
+*.vcxproj*
+CMakeUserPresets.json
+
+# Runtime / user data
+data/
+portable
+*.log
+imgui.ini

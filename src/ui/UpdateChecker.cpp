@@ -67,7 +67,7 @@ struct WinHttpHandle {
 
 core::Result<std::string> FetchLatestReleaseJson(std::string_view owner, std::string_view repo) {
     WinHttpHandle session{WinHttpOpen(
-        L"Lyrx/1.0 (https://github.com/omraizada/Lyrx)",
+        L"Lyrx/1.0 (https://github.com/Fraagman/Lyrx)",
         WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
         WINHTTP_NO_PROXY_NAME,
         WINHTTP_NO_PROXY_BYPASS,

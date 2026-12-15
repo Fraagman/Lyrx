@@ -13,7 +13,7 @@ class UpdateChecker final : public core::IUpdateChecker {
 public:
     explicit UpdateChecker(
         core::IAppDispatcher& dispatcher,
-        std::string repoOwner = "omraizada",
+        std::string repoOwner = "Fraagman",
         std::string repoName = "Lyrx");
     ~UpdateChecker() override;
 
