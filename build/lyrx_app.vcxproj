@@ -320,6 +320,7 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\app\AppWindow.cpp" />
     <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\app\DesktopPinning.cpp" />
     <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\app\FullscreenDetector.cpp" />
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\app\StartupManager.cpp" />
     <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\app\TrayIcon.cpp" />
     <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\app\UiDispatcher.cpp" />
     <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\app\WindowManager.cpp" />

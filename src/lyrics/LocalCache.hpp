@@ -24,6 +24,7 @@ struct CachedLyricsEntry {
     std::string title;
     std::int64_t durationBucket = 0;
     std::int32_t offsetMs = 0;
+    float scrollSpeedMultiplier = 1.0f;
     std::string activeCandidateId;
     std::vector<CachedCandidate> candidates;
 };
@@ -50,7 +51,8 @@ public:
         std::string_view title,
         std::int64_t durationMs,
         std::optional<std::int32_t> offsetMs,
-        std::optional<std::string> activeCandidateId);
+        std::optional<std::string> activeCandidateId,
+        std::optional<float> scrollSpeedMultiplier = std::nullopt);
 
     [[nodiscard]] const std::filesystem::path& GetCacheDir() const noexcept;
 

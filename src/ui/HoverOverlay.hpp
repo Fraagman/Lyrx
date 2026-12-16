@@ -15,6 +15,8 @@ public:
         std::function<void()> onPlayPause;
         std::function<void()> onNext;
         std::function<void(std::int32_t deltaMs)> onAdjustOffset;
+        std::function<void(float deltaSpeed)> onAdjustScrollSpeed;
+        std::function<void()> onOpenTapToSync;
         std::function<void()> onCycleAltLyrics;
         std::function<void(bool hovered)> onHoverStateChanged;
     };
@@ -34,7 +36,10 @@ public:
     void UpdateAnchorRect(const core::RectF& ownerScreenRectPx, float dpiScale);
 
     void SetTrackInfo(const core::MediaTrackInfo& track, core::PlaybackStatus status);
-    void SetLyricsMeta(std::int32_t offsetMs, std::size_t alternateCount);
+    void SetLyricsMeta(std::int32_t offsetMs,
+                       std::size_t alternateCount,
+                       bool isPlainEstimated = false,
+                       float scrollSpeedMultiplier = 1.0f);
     void RefreshTheme();
 
     [[nodiscard]] bool IsHovered() const noexcept;

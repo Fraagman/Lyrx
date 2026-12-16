@@ -170,6 +170,7 @@ add_library(lyrx_ui STATIC
     src/ui/FlyoutMenu.cpp
     src/ui/HoverOverlay.cpp
     src/ui/SettingsWindow.cpp
+    src/ui/TapToSyncHud.cpp
     src/ui/UpdateChecker.cpp
     src/ui/WarpAlignHud.cpp
 )
@@ -184,13 +185,14 @@ add_library(lyrx_app STATIC
     src/app/AppWindow.cpp
     src/app/DesktopPinning.cpp
     src/app/FullscreenDetector.cpp
+    src/app/StartupManager.cpp
     src/app/TrayIcon.cpp
     src/app/UiDispatcher.cpp
     src/app/WindowManager.cpp
 )
 target_link_libraries(lyrx_app
     PUBLIC  lyrx_core lyrx_media lyrx_lyrics lyrx_render lyrx_config lyrx_ui
-    PRIVATE nlohmann_json::nlohmann_json user32.lib dwmapi.lib shell32.lib
+    PRIVATE nlohmann_json::nlohmann_json user32.lib dwmapi.lib shell32.lib advapi32.lib
 )
 
 # --- Main Executable ---

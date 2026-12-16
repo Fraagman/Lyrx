@@ -38,6 +38,9 @@ struct AppWindow::Impl {
     bool pauseHideRunning = false;
     bool trackingHover = false;
     bool overlayVisible = true;
+    bool pointerDownPendingDrag = false;
+    POINT pointerDownScreen{};
+    core::Vec2 pointerDownDip{};
     HWINEVENTHOOK winEventHookFg = nullptr;
     HWINEVENTHOOK winEventHookMove = nullptr;
 
@@ -256,6 +259,14 @@ struct AppWindow::Impl {
             }
             return 0;
 
+        case WM_SYSCOMMAND:
+            if ((wParam & 0xFFF0u) == SC_MINIMIZE &&
+                controller &&
+                controller->GetZOrderMode() == core::ZOrderMode::DesktopLayer) {
+                return 0;
+            }
+            break;
+
         case WM_NCHITTEST:
             if (controller && controller->IsClickThroughLocked()) {
                 return HTTRANSPARENT;
@@ -263,6 +274,21 @@ struct AppWindow::Impl {
             return HTCLIENT;
 
         case WM_MOUSEMOVE: {
+            if (pointerDownPendingDrag) {
+                POINT pt{};
+                GetCursorPos(&pt);
+                const int dragX = std::max(4, GetSystemMetrics(SM_CXDRAG));
+                const int dragY = std::max(4, GetSystemMetrics(SM_CYDRAG));
+                if (std::abs(pt.x - pointerDownScreen.x) >= dragX ||
+                    std::abs(pt.y - pointerDownScreen.y) >= dragY) {
+                    pointerDownPendingDrag = false;
+                    if (GetCapture() == hwnd) {
+                        ReleaseCapture();
+                    }
+                    SendMessageW(hwnd, WM_NCLBUTTONDOWN, HTCAPTION, 0);
+                    return 0;
+                }
+            }
             if (controller && !controller->IsClickThroughLocked()) {
                 if (!trackingHover) {
                     TRACKMOUSEEVENT tme{sizeof(tme), TME_LEAVE, hwnd, 0};
@@ -292,34 +318,58 @@ struct AppWindow::Impl {
             if (controller && controller->IsClickThroughLocked()) {
                 return 0;
             }
+            const core::Vec2 dip{
+                static_cast<float>(GET_X_LPARAM(lParam)) / dpiScale,
+                static_cast<float>(GET_Y_LPARAM(lParam)) / dpiScale
+            };
             if (controller && controller->IsWarpAlignActive()) {
-                const core::Vec2 dip{
-                    static_cast<float>(GET_X_LPARAM(lParam)) / dpiScale,
-                    static_cast<float>(GET_Y_LPARAM(lParam)) / dpiScale
-                };
                 if (controller->HandleWarpMouseDown(dip)) {
                     SetCapture(hwnd);
                     return 0;
                 }
+                ReleaseCapture();
+                SendMessageW(hwnd, WM_NCLBUTTONDOWN, HTCAPTION, 0);
+                return 0;
             }
-            // Drag widget smoothly from interior
-            ReleaseCapture();
-            SendMessageW(hwnd, WM_NCLBUTTONDOWN, HTCAPTION, 0);
+            pointerDownPendingDrag = true;
+            pointerDownDip = dip;
+            GetCursorPos(&pointerDownScreen);
+            SetCapture(hwnd);
             return 0;
         }
 
         case WM_LBUTTONUP: {
+            const bool wasPendingClick = pointerDownPendingDrag;
+            pointerDownPendingDrag = false;
             if (GetCapture() == hwnd) {
                 ReleaseCapture();
             }
+            const core::Vec2 dip{
+                static_cast<float>(GET_X_LPARAM(lParam)) / dpiScale,
+                static_cast<float>(GET_Y_LPARAM(lParam)) / dpiScale
+            };
             if (controller && controller->IsWarpAlignActive()) {
-                const core::Vec2 dip{
-                    static_cast<float>(GET_X_LPARAM(lParam)) / dpiScale,
-                    static_cast<float>(GET_Y_LPARAM(lParam)) / dpiScale
-                };
                 controller->HandleWarpMouseUp(dip);
+            } else if (wasPendingClick && controller) {
+                controller->HandlePlainLineClick(pointerDownDip);
             }
             return 0;
+        }
+
+        case WM_CANCELMODE:
+        case WM_KILLFOCUS:
+            pointerDownPendingDrag = false;
+            break;
+
+        case WM_MOUSEWHEEL: {
+            if (controller && !controller->IsClickThroughLocked() && !controller->IsWarpAlignActive()) {
+                const short delta = GET_WHEEL_DELTA_WPARAM(wParam);
+                const int steps = (delta > 0) ? -1 : ((delta < 0) ? 1 : 0);
+                if (steps != 0 && controller->OnMouseWheel(steps)) {
+                    return 0;
+                }
+            }
+            break;
         }
 
         case WM_RBUTTONUP: {

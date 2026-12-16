@@ -1,7 +1,13 @@
-[14:55:21.892] [INFO ] [Main] Lyrx starting (portable=true, dpiPerMonitorV2=true, awareness=2)
-[14:55:21.957] [INFO ] [App] DirectComposition window launched (680x148, DPI=96)
-[14:55:21.958] [INFO ] [Config] No existing config found; using first-launch defaults.
-[14:55:21.982] [INFO ] [SMTC] SMTC worker thread initialized (MTA)
-[14:55:21.982] [INFO ] [Lyrics] Lyrics worker thread started
-[14:55:22.012] [INFO ] [SMTC] Bound SMTC session: Spotify.exe
-[14:55:22.013] [INFO ] [SMTC] Track: "Frank Ocean" - "Pink + White" (app=Spotify.exe, duration=184516ms)
+[17:11:55.963] [INFO ] [Main] Lyrx starting (portable=true, dpiPerMonitorV2=true, awareness=2)
+[17:11:56.055] [INFO ] [App] DirectComposition window launched (680x148, DPI=96)
+[17:11:56.055] [INFO ] [Config] No existing config found; using first-launch defaults.
+[17:11:56.056] [INFO ] [Startup] Registered Windows startup Run entry
+[17:11:56.076] [INFO ] [Lyrics] Lyrics worker thread started
+[17:11:56.076] [INFO ] [SMTC] SMTC worker thread initialized (MTA)
+[17:11:56.085] [INFO ] [SMTC] Bound SMTC session: Spotify.exe
+[17:11:56.086] [INFO ] [SMTC] Track: "Travis Scott" - "The Plan" (app=Spotify.exe, duration=185851ms)
+[17:11:57.225] [INFO ] [Lyrics] Fetched 20 LRCLIB candidate(s) for 'travis_scott::the_plan'; selected=lrclib:4959810 (Word, dur=186000ms)
+[17:12:06.820] [INFO ] [Settings] Opened on-demand Fluent Settings window (mica=true, dark=true)
+[17:12:36.673] [INFO ] [SMTC] Track: "One True God" - "Bad Company" (app=Spotify.exe, duration=167368ms)
+[17:12:36.674] [INFO ] [SMTC] Track: "One True God" - "Bad Company" (app=Spotify.exe, duration=167368ms)
+[17:12:37.270] [INFO ] [Lyrics] Fetched 9 LRCLIB candidate(s) for 'one_true_god::bad_company'; selected=lrclib:11835794 (Word, dur=167000ms)

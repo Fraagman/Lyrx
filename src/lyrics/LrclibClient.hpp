@@ -42,9 +42,14 @@ public:
         const core::MediaTrackInfo& track,
         const std::atomic<bool>& cancelFlag);
 
-    // Calls GET https://lrclib.net/api/search to gather alternate candidates.
+    // Calls GET https://lrclib.net/api/search?track_name=...&artist_name=...
     [[nodiscard]] core::Result<std::vector<LrclibRecord>> Search(
         const core::MediaTrackInfo& track,
+        const std::atomic<bool>& cancelFlag);
+
+    // Calls GET https://lrclib.net/api/search?q=... for fuzzy fallback (Pass 3).
+    [[nodiscard]] core::Result<std::vector<LrclibRecord>> SearchByQuery(
+        std::string_view queryText,
         const std::atomic<bool>& cancelFlag);
 
 private:

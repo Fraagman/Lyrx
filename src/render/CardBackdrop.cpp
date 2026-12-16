@@ -144,18 +144,88 @@ void CardBackdrop::SetTrackContext(const core::MediaTrackInfo& track) {
     }
 }
 
-core::RectF CardBackdrop::DrawCard(
-    ID2D1DeviceContext* ctx,
+void CardBackdrop::ComputeLayout(
     core::RectF cardBounds,
     const core::VisualSettings& settings,
-    const core::ColorRgba& effectiveAccentColor) {
+    bool hasAlbumArt,
+    core::RectF& outContentRect,
+    core::RectF* outArtRect) noexcept {
     const float pad = std::clamp(settings.card.paddingPx, 0.0f, 64.0f);
-    core::RectF contentRect{
+    outContentRect = core::RectF{
         cardBounds.x + pad,
         cardBounds.y + pad,
         std::max(1.0f, cardBounds.width - pad * 2.0f),
         std::max(1.0f, cardBounds.height - pad * 2.0f)
     };
+    if (outArtRect) {
+        *outArtRect = core::RectF{};
+    }
+
+    if (settings.card.showAlbumArt && hasAlbumArt) {
+        const float gap = std::clamp(pad * 0.75f, 8.0f, 16.0f);
+        const bool isVerticalArt =
+            settings.card.albumArtAlignment == core::AlbumArtAlignment::Top ||
+            settings.card.albumArtAlignment == core::AlbumArtAlignment::Bottom;
+
+        if (isVerticalArt) {
+            const float artSize = std::clamp(
+                std::min(56.0f, outContentRect.height * 0.36f),
+                24.0f,
+                std::max(24.0f, outContentRect.width * 0.40f));
+            if (outContentRect.height > artSize + 34.0f) {
+                const float artX = outContentRect.x + (outContentRect.width - artSize) * 0.5f;
+                float artY = outContentRect.y;
+                if (settings.card.albumArtAlignment == core::AlbumArtAlignment::Top) {
+                    artY = outContentRect.y;
+                    outContentRect.y += artSize + gap;
+                    outContentRect.height = std::max(1.0f, outContentRect.height - (artSize + gap));
+                } else {
+                    artY = outContentRect.y + outContentRect.height - artSize;
+                    outContentRect.height = std::max(1.0f, outContentRect.height - (artSize + gap));
+                }
+                if (outArtRect) {
+                    *outArtRect = core::RectF{artX, artY, artSize, artSize};
+                }
+            }
+        } else {
+            const float maxArt = std::min(68.0f, outContentRect.height);
+            const float artSize = std::clamp(maxArt, 24.0f, std::max(24.0f, outContentRect.width * 0.25f));
+            if (outContentRect.width > artSize + 32.0f) {
+                const float artY = outContentRect.y + (outContentRect.height - artSize) * 0.5f;
+                float artX = outContentRect.x;
+                if (settings.card.albumArtAlignment == core::AlbumArtAlignment::Left) {
+                    artX = outContentRect.x;
+                    outContentRect.x += artSize + gap;
+                    outContentRect.width = std::max(1.0f, outContentRect.width - (artSize + gap));
+                } else {
+                    artX = outContentRect.x + outContentRect.width - artSize;
+                    outContentRect.width = std::max(1.0f, outContentRect.width - (artSize + gap));
+                }
+                if (outArtRect) {
+                    *outArtRect = core::RectF{artX, artY, artSize, artSize};
+                }
+            }
+        }
+    }
+
+    if (settings.activePreset == core::PresetId::Editorial && outContentRect.width > 38.0f) {
+        outContentRect.x += 14.0f;
+        outContentRect.width -= 14.0f;
+    }
+}
+
+core::RectF CardBackdrop::DrawCard(
+    ID2D1DeviceContext* ctx,
+    core::RectF cardBounds,
+    const core::VisualSettings& settings,
+    const core::ColorRgba& effectiveAccentColor) {
+    core::RectF contentRect{};
+    core::RectF artLayoutRect{};
+    if (settings.card.showAlbumArt && ctx) {
+        impl_->EnsureAlbumArtBitmap(ctx);
+    }
+    const bool hasArtBitmap = (settings.card.showAlbumArt && impl_->albumArtBitmap != nullptr);
+    ComputeLayout(cardBounds, settings, hasArtBitmap, contentRect, &artLayoutRect);
 
     if (!ctx || !impl_->EnsureBrushes(ctx)) {
         return contentRect;
@@ -263,60 +333,43 @@ core::RectF CardBackdrop::DrawCard(
         }
     }
 
-    if (settings.card.showAlbumArt) {
-        impl_->EnsureAlbumArtBitmap(ctx);
-        if (impl_->albumArtBitmap) {
-            const float maxArt = std::min(68.0f, contentRect.height);
-            const float artSize = std::clamp(maxArt, 24.0f, std::max(24.0f, contentRect.width * 0.25f));
-            if (contentRect.width > artSize + 32.0f) {
-                const float artX = contentRect.x;
-                const float artY = contentRect.y + (contentRect.height - artSize) * 0.5f;
-                const D2D1_RECT_F artRect = D2D1::RectF(artX, artY, artX + artSize, artY + artSize);
-                const float artRadius = std::min(8.0f, artSize * 0.18f);
+    if (hasArtBitmap && artLayoutRect.width > 1.0f && artLayoutRect.height > 1.0f) {
+        const D2D1_RECT_F artRect = D2D1::RectF(
+            artLayoutRect.x,
+            artLayoutRect.y,
+            artLayoutRect.x + artLayoutRect.width,
+            artLayoutRect.y + artLayoutRect.height);
+        const float artRadius = std::min(8.0f, artLayoutRect.width * 0.18f);
 
-                ComPtr<ID2D1Factory> factory;
-                ctx->GetFactory(factory.GetAddressOf());
-                ComPtr<ID2D1RoundedRectangleGeometry> artClipGeo;
-                if (factory &&
-                    SUCCEEDED(factory->CreateRoundedRectangleGeometry(
-                        D2D1::RoundedRect(artRect, artRadius, artRadius),
-                        artClipGeo.GetAddressOf()))) {
-                    ctx->PushLayer(
-                        D2D1::LayerParameters1(D2D1::InfiniteRect(), artClipGeo.Get()),
-                        nullptr);
-                    ctx->DrawBitmap(
-                        impl_->albumArtBitmap.Get(),
-                        artRect,
-                        1.0f,
-                        D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC);
-                    ctx->PopLayer();
-                } else {
-                    ctx->DrawBitmap(
-                        impl_->albumArtBitmap.Get(),
-                        artRect,
-                        1.0f,
-                        D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC);
-                }
-
-                impl_->borderBrush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.16f));
-                ctx->DrawRoundedRectangle(
-                    D2D1::RoundedRect(artRect, artRadius, artRadius),
-                    impl_->borderBrush.Get(),
-                    1.0f);
-
-                const float gap = std::clamp(pad * 0.75f, 8.0f, 16.0f);
-                contentRect.x += artSize + gap;
-                contentRect.width = std::max(1.0f, contentRect.width - (artSize + gap));
-            }
+        ComPtr<ID2D1Factory> factory;
+        ctx->GetFactory(factory.GetAddressOf());
+        ComPtr<ID2D1RoundedRectangleGeometry> artClipGeo;
+        if (factory &&
+            SUCCEEDED(factory->CreateRoundedRectangleGeometry(
+                D2D1::RoundedRect(artRect, artRadius, artRadius),
+                artClipGeo.GetAddressOf()))) {
+            ctx->PushLayer(
+                D2D1::LayerParameters1(D2D1::InfiniteRect(), artClipGeo.Get()),
+                nullptr);
+            ctx->DrawBitmap(
+                impl_->albumArtBitmap.Get(),
+                artRect,
+                1.0f,
+                D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC);
+            ctx->PopLayer();
+        } else {
+            ctx->DrawBitmap(
+                impl_->albumArtBitmap.Get(),
+                artRect,
+                1.0f,
+                D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC);
         }
-    }
 
-    if (settings.activePreset == core::PresetId::Editorial) {
-        constexpr float kEditorialIndent = 14.0f;
-        if (contentRect.width > kEditorialIndent + 24.0f) {
-            contentRect.x += kEditorialIndent;
-            contentRect.width -= kEditorialIndent;
-        }
+        impl_->borderBrush->SetColor(D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.16f));
+        ctx->DrawRoundedRectangle(
+            D2D1::RoundedRect(artRect, artRadius, artRadius),
+            impl_->borderBrush.Get(),
+            1.0f);
     }
 
     return contentRect;

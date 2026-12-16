@@ -7,6 +7,8 @@
 #include <algorithm>
 #include <cctype>
 #include <charconv>
+#include <cmath>
+#include <format>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -512,6 +514,7 @@ core::Result<core::LyricsDocument> LyricsParser::ParseLyricsfileYaml(
         }
 
         FinalizeLineEndTimes(doc.lines, durationMs);
+        doc.durationMs = durationMs;
         doc.syncKind = (anyWordsFound || declaredWordSync)
             ? (anyWordsFound ? core::LyricsSyncKind::WordSynced : core::LyricsSyncKind::LineSynced)
             : core::LyricsSyncKind::LineSynced;
@@ -626,10 +629,108 @@ core::Result<core::LyricsDocument> LyricsParser::ParseLrc(
     }
 
     FinalizeLineEndTimes(doc.lines, durationMs);
+    doc.durationMs = durationMs;
     doc.syncKind = anyWordSynced ? core::LyricsSyncKind::WordSynced : core::LyricsSyncKind::LineSynced;
     doc.isEstimatedScroll = false;
     doc.offsetMs = lrcOffsetMs;
     return core::Result<core::LyricsDocument>::Ok(std::move(doc));
+}
+
+void LyricsParser::ApplyWeightedPlainSchedule(
+    std::vector<core::LyricLine>& lines,
+    std::int64_t durationMs,
+    double introRatio,
+    double outroRatio) {
+    if (lines.empty()) {
+        return;
+    }
+
+    const double safeIntro = std::clamp(introRatio, 0.0, 0.30);
+    const double safeOutro = std::clamp(outroRatio, 0.0, 0.30);
+    const std::int64_t effectiveDurMs = (durationMs > 0)
+        ? durationMs
+        : std::max<std::int64_t>(45000, static_cast<std::int64_t>(lines.size()) * 4200);
+
+    const double totalDurD = static_cast<double>(effectiveDurMs);
+    const double introMs = totalDurD * safeIntro;
+    const double outroMs = totalDurD * safeOutro;
+    const double vocalWindowMs = std::max(1000.0, totalDurD - introMs - outroMs);
+
+    // Extra pause weight (~8-12s scaled to track length) for blank stanza breaks.
+    const double rawPauseMs = std::clamp(totalDurD * 0.045, 8000.0, 12000.0);
+    std::size_t breakCount = 0;
+    for (std::size_t i = 1; i < lines.size(); ++i) {
+        if (lines[i].hasStanzaBreakBefore) {
+            ++breakCount;
+        }
+    }
+
+    const double maxPauseBudgetMs = vocalWindowMs * 0.45;
+    const double totalPauseMs = static_cast<double>(breakCount) * rawPauseMs;
+    const double perBreakPauseMs = (breakCount > 0 && totalPauseMs > maxPauseBudgetMs)
+        ? (maxPauseBudgetMs / static_cast<double>(breakCount))
+        : rawPauseMs;
+    const double activePauseSumMs = static_cast<double>(breakCount) * perBreakPauseMs;
+    const double linesBudgetMs = std::max(500.0, vocalWindowMs - activePauseSumMs);
+
+    auto countNonWhitespace = [](std::string_view sv) -> double {
+        std::size_t n = 0;
+        for (unsigned char ch : sv) {
+            if (ch != ' ' && ch != '\t' && ch != '\r' && ch != '\n') {
+                ++n;
+            }
+        }
+        return std::max(4.0, static_cast<double>(n));
+    };
+
+    double totalWeight = 0.0;
+    std::vector<double> weights(lines.size(), 4.0);
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        weights[i] = countNonWhitespace(lines[i].text);
+        totalWeight += weights[i];
+    }
+    if (totalWeight <= 0.0) {
+        totalWeight = static_cast<double>(lines.size());
+    }
+
+    double cursorMs = introMs;
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        if (i > 0 && lines[i].hasStanzaBreakBefore) {
+            cursorMs += perBreakPauseMs;
+        }
+        const double lineMs = (weights[i] / totalWeight) * linesBudgetMs;
+        lines[i].startMs = static_cast<std::int64_t>(std::llround(cursorMs));
+        cursorMs += lineMs;
+        lines[i].endMs = std::max(lines[i].startMs + 200, static_cast<std::int64_t>(std::llround(cursorMs)));
+    }
+}
+
+std::string LyricsParser::FormatLrc(
+    const std::vector<core::LyricLine>& stampedLines,
+    std::string_view title,
+    std::string_view artist) {
+    std::string out;
+    if (!title.empty()) {
+        out += std::format("[ti:{}]\n", title);
+    }
+    if (!artist.empty()) {
+        out += std::format("[ar:{}]\n", artist);
+    }
+    out += "[by:Lyrx Tap-to-Sync]\n";
+
+    for (const auto& line : stampedLines) {
+        if (line.text.empty()) {
+            continue;
+        }
+        const std::int64_t ms = std::max<std::int64_t>(0, line.startMs);
+        const std::int64_t totalCs = (ms + 5) / 10;
+        const std::int64_t cs = totalCs % 100;
+        const std::int64_t totalSec = totalCs / 100;
+        const std::int64_t mins = totalSec / 60;
+        const std::int64_t secs = totalSec % 60;
+        out += std::format("[{:02}:{:02}.{:02}] {}\n", mins, secs, cs, line.text);
+    }
+    return out;
 }
 
 core::Result<core::LyricsDocument> LyricsParser::ParsePlainText(
@@ -641,15 +742,24 @@ core::Result<core::LyricsDocument> LyricsParser::ParsePlainText(
             core::ErrorCode::ParseFailure, "Empty plain-text lyrics");
     }
 
-    std::vector<std::string> rawLines;
+    std::vector<core::LyricLine> lines;
+    bool sawBlankSinceLastLine = false;
     for (std::string_view sv : SplitLines(clean)) {
         const std::string_view trimmed = TrimSv(sv);
-        if (!trimmed.empty()) {
-            rawLines.emplace_back(trimmed);
+        if (trimmed.empty()) {
+            if (!lines.empty()) {
+                sawBlankSinceLastLine = true;
+            }
+            continue;
         }
+        core::LyricLine line;
+        line.text = std::string(trimmed);
+        line.hasStanzaBreakBefore = sawBlankSinceLastLine;
+        sawBlankSinceLastLine = false;
+        lines.push_back(std::move(line));
     }
 
-    if (rawLines.empty()) {
+    if (lines.empty()) {
         return core::Result<core::LyricsDocument>::Err(
             core::ErrorCode::ParseFailure, "No non-empty lines in plain-text lyrics");
     }
@@ -657,23 +767,11 @@ core::Result<core::LyricsDocument> LyricsParser::ParsePlainText(
     core::LyricsDocument doc;
     doc.syncKind = core::LyricsSyncKind::Plain;
     doc.isEstimatedScroll = true;
-
-    const std::int64_t totalSpanMs = (durationMs > 0)
+    doc.durationMs = (durationMs > 0)
         ? durationMs
-        : static_cast<std::int64_t>(rawLines.size()) * 4000;
-    const std::size_t count = rawLines.size();
-
-    doc.lines.reserve(count);
-    for (std::size_t i = 0; i < count; ++i) {
-        core::LyricLine line;
-        line.text = std::move(rawLines[i]);
-        line.startMs = (static_cast<std::int64_t>(i) * totalSpanMs) / static_cast<std::int64_t>(count);
-        line.endMs = (static_cast<std::int64_t>(i + 1) * totalSpanMs) / static_cast<std::int64_t>(count);
-        if (line.endMs <= line.startMs) {
-            line.endMs = line.startMs + 1000;
-        }
-        doc.lines.push_back(std::move(line));
-    }
+        : std::max<std::int64_t>(45000, static_cast<std::int64_t>(lines.size()) * 4200);
+    doc.lines = std::move(lines);
+    ApplyWeightedPlainSchedule(doc.lines, doc.durationMs);
 
     return core::Result<core::LyricsDocument>::Ok(std::move(doc));
 }

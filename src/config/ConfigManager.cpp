@@ -95,9 +95,13 @@ nlohmann::json AppConfigToJson(const core::AppConfig& config) {
         {"hoverControlsEnabled", config.hoverControlsEnabled},
         {"clickThroughLocked", config.clickThroughLocked},
         {"preferOriginalScript", config.preferOriginalScript},
+        {"preferNativeScriptEvenIfUnsynced", config.preferNativeScriptEvenIfUnsynced},
         {"autoHideOnPause", config.autoHideOnPause},
         {"autoHideDelaySec", config.autoHideDelaySec},
         {"hideInFullscreen", config.hideInFullscreen},
+        {"launchAtStartup", config.launchAtStartup},
+        {"hasCompletedFirstRun", config.hasCompletedFirstRun},
+        {"showIntroText", config.showIntroText},
         {"sourceFilterMode", detail::EnumToString(config.sourceFilterMode, detail::kSourceFilterMap)},
         {"sourceFilterAppIds", config.sourceFilterAppIds},
         {"activeSceneId", config.activeSceneId},
@@ -149,6 +153,9 @@ core::Result<core::AppConfig> JsonToAppConfig(const nlohmann::json& root) {
     if (auto r = detail::ReadOptionalBool(root, "preferOriginalScript", "root", config.preferOriginalScript); !r) {
         return core::Result<core::AppConfig>::Err(r.error().code, r.error().message);
     }
+    if (auto r = detail::ReadOptionalBool(root, "preferNativeScriptEvenIfUnsynced", "root", config.preferNativeScriptEvenIfUnsynced); !r) {
+        return core::Result<core::AppConfig>::Err(r.error().code, r.error().message);
+    }
     if (auto r = detail::ReadOptionalBool(root, "autoHideOnPause", "root", config.autoHideOnPause); !r) {
         return core::Result<core::AppConfig>::Err(r.error().code, r.error().message);
     }
@@ -168,6 +175,15 @@ core::Result<core::AppConfig> JsonToAppConfig(const nlohmann::json& root) {
         config.autoHideDelaySec = static_cast<std::uint32_t>(delay);
     }
     if (auto r = detail::ReadOptionalBool(root, "hideInFullscreen", "root", config.hideInFullscreen); !r) {
+        return core::Result<core::AppConfig>::Err(r.error().code, r.error().message);
+    }
+    if (auto r = detail::ReadOptionalBool(root, "launchAtStartup", "root", config.launchAtStartup); !r) {
+        return core::Result<core::AppConfig>::Err(r.error().code, r.error().message);
+    }
+    if (auto r = detail::ReadOptionalBool(root, "hasCompletedFirstRun", "root", config.hasCompletedFirstRun); !r) {
+        return core::Result<core::AppConfig>::Err(r.error().code, r.error().message);
+    }
+    if (auto r = detail::ReadOptionalBool(root, "showIntroText", "root", config.showIntroText); !r) {
         return core::Result<core::AppConfig>::Err(r.error().code, r.error().message);
     }
     if (auto r = detail::ReadOptionalEnum(root, "sourceFilterMode", "root", detail::kSourceFilterMap, config.sourceFilterMode); !r) {
@@ -233,13 +249,17 @@ const std::filesystem::path& ConfigManager::GetConfigPath() const noexcept {
 core::AppConfig ConfigManager::CreateDefaultConfig() {
     core::AppConfig config;
     config.visual = BuiltinPresets::Get(core::PresetId::Ghost);
-    config.zOrderMode = core::ZOrderMode::AlwaysOnTop;
+    config.zOrderMode = core::ZOrderMode::DesktopLayer;
     config.hoverControlsEnabled = true;
     config.clickThroughLocked = false;
     config.preferOriginalScript = true;
-    config.autoHideOnPause = false;
-    config.autoHideDelaySec = 15;
+    config.preferNativeScriptEvenIfUnsynced = false;
+    config.autoHideOnPause = true;
+    config.autoHideDelaySec = 4;
     config.hideInFullscreen = true;
+    config.launchAtStartup = true;
+    config.hasCompletedFirstRun = false;
+    config.showIntroText = true;
     config.sourceFilterMode = core::SourceFilterMode::AllPlayers;
     return config;
 }

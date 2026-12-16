@@ -19,6 +19,14 @@ public:
     void InvalidateDeviceResources();
     void SetTrackContext(const core::MediaTrackInfo& track);
 
+    // Shared pure geometry computation so CardBackdrop and D2DWindowRenderer never diverge.
+    static void ComputeLayout(
+        core::RectF cardBounds,
+        const core::VisualSettings& settings,
+        bool hasAlbumArt,
+        core::RectF& outContentRect,
+        core::RectF* outArtRect = nullptr) noexcept;
+
     // Draws card background, hairline border, and optional mini album art.
     // Returns the remaining content rect available for lyrics layout.
     [[nodiscard]] core::RectF DrawCard(

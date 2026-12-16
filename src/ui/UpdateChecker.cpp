@@ -17,6 +17,8 @@ namespace lyrx::ui {
 
 namespace {
 
+constexpr const char* kFallbackReleasePageUrl = "https://github.com/Fraagman/Lyrx/releases/latest";
+
 std::wstring Utf8ToWide(std::string_view utf8) {
     if (utf8.empty()) {
         return {};
@@ -65,9 +67,15 @@ struct WinHttpHandle {
     }
 };
 
-core::Result<std::string> FetchLatestReleaseJson(std::string_view owner, std::string_view repo) {
+core::Result<std::string> FetchLatestReleaseJson(
+    std::string_view owner,
+    std::string_view repo,
+    std::string_view currentVersion) {
+    const std::wstring ua = Utf8ToWide(
+        std::string("Lyrx/") + (currentVersion.empty() ? "0.1.0" : std::string(currentVersion)) +
+        " (https://github.com/Fraagman/Lyrx)");
     WinHttpHandle session{WinHttpOpen(
-        L"Lyrx/1.0 (https://github.com/Fraagman/Lyrx)",
+        ua.c_str(),
         WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY,
         WINHTTP_NO_PROXY_NAME,
         WINHTTP_NO_PROXY_BYPASS,
@@ -124,6 +132,12 @@ core::Result<std::string> FetchLatestReleaseJson(std::string_view owner, std::st
         &statusSize,
         WINHTTP_NO_HEADER_INDEX);
 
+    if (statusCode == 404) {
+        return core::Result<std::string>::Err(
+            core::ErrorCode::NotFound,
+            "No releases published yet on GitHub.",
+            404);
+    }
     if (statusCode != 200) {
         return core::Result<std::string>::Err(
             core::ErrorCode::NetworkFailure,
@@ -197,7 +211,7 @@ void UpdateChecker::CheckForUpdatesAsync(
     const std::string currentVerStr(currentVersion);
 
     std::thread([state, currentVerStr, cb = std::move(callback)]() mutable {
-        auto httpRes = FetchLatestReleaseJson(state->repoOwner, state->repoName);
+        auto httpRes = FetchLatestReleaseJson(state->repoOwner, state->repoName, currentVerStr);
         core::Result<core::UpdateReleaseInfo> finalRes = core::Result<core::UpdateReleaseInfo>::Err(
             core::ErrorCode::NetworkFailure, "Unknown error");
 
@@ -210,7 +224,10 @@ void UpdateChecker::CheckForUpdatesAsync(
                 core::UpdateReleaseInfo info;
                 info.latestVersion = j.value("tag_name", "");
                 info.releaseNotes = j.value("body", "");
-                info.releaseUrl = j.value("html_url", "");
+                info.releaseUrl = j.value("html_url", std::string(kFallbackReleasePageUrl));
+                if (info.releaseUrl.empty()) {
+                    info.releaseUrl = kFallbackReleasePageUrl;
+                }
                 info.updateAvailable = IsNewerSemver(info.latestVersion, currentVerStr);
                 finalRes = core::Result<core::UpdateReleaseInfo>::Ok(std::move(info));
             } catch (const std::exception& ex) {

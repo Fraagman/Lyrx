@@ -17,11 +17,15 @@ struct FrameAnimationState {
     std::int64_t effectivePositionMs = 0;
     int activeLineIndex = -1;
     int previousLineIndex = -1;
-    float crossfadeProgress = 1.0f;
+    float transitionProgress = 1.0f;
     float scrollLinePosition = 0.0f;
     bool inInstrumentalGap = false;
     std::array<BreathingDotState, 3> breathingDots{};
+    std::array<float, 4> equalizerBars{0.4f, 0.7f, 0.5f, 0.8f};
+    float pulsePhase = 0.0f;
     bool isEstimatedScroll = false;
+    int estimatedCurrentLineIndex = 0;
+    float estimatedLineFraction = 0.0f;
     float estimatedScrollProgress = 0.0f;
     bool isTransitioning = false;
 };
@@ -39,7 +43,13 @@ public:
     void SetTrackDurationMs(std::int64_t durationMs);
     void UpdatePlaybackClock(std::int64_t positionMs, core::PlaybackStatus status);
 
-    // Advances spring physics, crossfade, and breathing-dot phase using monotonic clock delta.
+    // Live Re-Anchor for plain-text estimated scroll: anchors `lineIndex` to `currentPosMs`
+    // and paces all remaining lines from there.
+    void ReAnchorPlainAtLine(int lineIndex, std::int64_t currentPosMs);
+    void NudgePlainAnchor(int deltaLines, std::int64_t currentPosMs);
+    [[nodiscard]] int GetCurrentPlainLineIndex() const noexcept;
+
+    // Advances spring physics, transition progress, and indicator phases.
     void AdvanceFrame();
 
     [[nodiscard]] FrameAnimationState GetFrameState() const;

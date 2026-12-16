@@ -1,4 +1,6 @@
+#include "app/AppController.hpp"
 #include "app/FullscreenDetector.hpp"
+#include "app/StartupManager.hpp"
 #include "app/WindowManager.hpp"
 #include "core/PathManager.hpp"
 #include "core/Types.hpp"
@@ -110,6 +112,59 @@ int main() {
         HWND shellWnd = GetShellWindow();
         (void)lyrx::app::FullscreenDetector::IsFullscreenAppActive(
             reinterpret_cast<lyrx::core::NativeWindowHandle>(shellWnd));
+    }
+
+    // 5. Plain-text estimated scroll LRCLIB duration fallback, wakefulness, and Live Re-Anchor.
+    {
+        lyrx::render::AnimationEngine anim;
+        lyrx::core::VisualSettings vs;
+        vs.transitionMode = lyrx::core::TransitionMode::SpringBounce;
+        anim.SetVisualSettings(vs);
+
+        lyrx::core::LyricsDocument plainDoc;
+        plainDoc.trackKey = "hindi::tum_hi_ho";
+        plainDoc.syncKind = lyrx::core::LyricsSyncKind::Plain;
+        plainDoc.isEstimatedScroll = true;
+        plainDoc.durationMs = 100000; // Fallback when SMTC trackDurationMs == 0
+        plainDoc.lines.push_back({"First line", 10000, 35000, {}, false});
+        plainDoc.lines.push_back({"Second line with longer words", 35000, 70000, {}, false});
+        plainDoc.lines.push_back({"Third line", 70000, 92000, {}, false});
+        anim.SetLyricsDocument(plainDoc);
+        anim.SetTrackDurationMs(0); // Simulates SMTC missing EndTime
+
+        anim.UpdatePlaybackClock(40000, lyrx::core::PlaybackStatus::Playing);
+        anim.AdvanceFrame();
+        const auto snap = anim.GetFrameState();
+        LYRX_CHECK(snap.estimatedScrollProgress > 0.0f && snap.estimatedScrollProgress < 1.0f);
+        LYRX_CHECK(anim.NeedsContinuousAnimation()); // Render loop must stay awake while playing plain text
+
+        anim.ReAnchorPlainAtLine(2, 40000);
+        LYRX_CHECK(anim.GetCurrentPlainLineIndex() == 2);
+        anim.AdvanceFrame();
+        const auto anchored = anim.GetFrameState();
+        LYRX_CHECK(anchored.estimatedScrollProgress >= 0.60f);
+
+        anim.UpdatePlaybackClock(40000, lyrx::core::PlaybackStatus::Paused);
+        anim.AdvanceFrame();
+        LYRX_CHECK(!anim.NeedsContinuousAnimation());
+    }
+
+    // 6. First-run intro auto-disable transition + manual restore preservation + StartupManager command format.
+    {
+        lyrx::core::AppConfig cfg;
+        LYRX_CHECK(!cfg.hasCompletedFirstRun);
+        LYRX_CHECK(cfg.showIntroText);
+        LYRX_CHECK(lyrx::app::AppController::EvaluateFirstRunIntroTransition(cfg));
+        LYRX_CHECK(cfg.hasCompletedFirstRun);
+        LYRX_CHECK(!cfg.showIntroText);
+
+        // If user manually re-enables showIntroText in Settings, subsequent sessions keep it.
+        cfg.showIntroText = true;
+        LYRX_CHECK(!lyrx::app::AppController::EvaluateFirstRunIntroTransition(cfg));
+        LYRX_CHECK(cfg.showIntroText);
+
+        const std::wstring cmd = lyrx::app::StartupManager::BuildQuotedExeCommand(L"C:\\Program Files\\Lyrx\\Lyrx.exe");
+        LYRX_CHECK(cmd == L"\"C:\\Program Files\\Lyrx\\Lyrx.exe\"");
     }
 
     std::cout << "milestone5_audit_test passed.\n";

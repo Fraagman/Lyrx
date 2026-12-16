@@ -16,11 +16,14 @@ struct CandidateScoreInput {
     std::int64_t durationMs = 0;
     bool exactMetadataMatch = false;
     bool isInstrumental = false;
+    double titleSimilarity = 1.0;
+    bool allowWideDurationTolerance = false;
 };
 
 class ScriptScorer {
 public:
     static constexpr std::int64_t kDurationToleranceMs = 3000;
+    static constexpr std::int64_t kWideDurationToleranceMs = 12000;
 
     // Detects the primary Unicode script block of a UTF-8 lyrics string.
     [[nodiscard]] static core::ScriptType DetectScript(std::string_view text);
@@ -33,17 +36,22 @@ public:
 
     [[nodiscard]] static std::string ScriptDisplayName(core::ScriptType script);
 
+    // Computes normalized fuzzy title similarity in [0.0, 1.0].
+    [[nodiscard]] static double ComputeFuzzyTitleSimilarity(std::string_view a, std::string_view b);
+
     // Computes a comparable ranking score; higher is better.
     [[nodiscard]] static std::int64_t ScoreCandidate(
         const CandidateScoreInput& candidate,
         std::int64_t targetDurationMs,
-        bool preferOriginalScript);
+        bool preferOriginalScript,
+        bool preferNativeEvenIfUnsynced = false);
 
     // Returns indices into `candidates` sorted from best match to worst match.
     [[nodiscard]] static std::vector<std::size_t> RankCandidates(
         const std::vector<CandidateScoreInput>& candidates,
         std::int64_t targetDurationMs,
-        bool preferOriginalScript);
+        bool preferOriginalScript,
+        bool preferNativeEvenIfUnsynced = false);
 };
 
 } // namespace lyrx::lyrics

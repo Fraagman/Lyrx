@@ -13,6 +13,9 @@
     <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\ui\SettingsWindow.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\ui\TapToSyncHud.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\ui\UpdateChecker.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

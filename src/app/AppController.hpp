@@ -50,6 +50,10 @@ public:
     bool HandleWarpMouseMove(core::Vec2 dipPoint);
     bool HandleWarpMouseUp(core::Vec2 dipPoint);
     bool HandleWarpKeyDown(std::uint32_t virtualKey);
+    bool HandlePlainLineClick(core::Vec2 dipPoint);
+    bool OnMouseWheel(int lineDelta);
+
+    static bool EvaluateFirstRunIntroTransition(core::AppConfig& config);
 
     [[nodiscard]] bool IsClickThroughLocked() const noexcept;
     [[nodiscard]] bool IsWarpAlignActive() const noexcept;

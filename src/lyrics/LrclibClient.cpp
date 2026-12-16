@@ -315,6 +315,47 @@ struct LrclibClient::Impl {
 
         return core::Result<HttpResponse>::Ok(HttpResponse{statusCode, std::move(body)});
     }
+
+    core::Result<std::vector<LrclibRecord>> ExecuteSearchPath(
+        std::string_view pathAndQueryUtf8,
+        const std::atomic<bool>& cancelFlag) {
+        auto res = PerformGet(Utf8ToWide(pathAndQueryUtf8), cancelFlag);
+        if (!res.ok()) {
+            return core::Result<std::vector<LrclibRecord>>::Err(
+                res.error().code, res.error().message, res.error().nativeCode);
+        }
+
+        const auto& http = res.value();
+        if (http.statusCode == 404) {
+            return core::Result<std::vector<LrclibRecord>>::Ok({});
+        }
+        if (http.statusCode < 200 || http.statusCode >= 300) {
+            return core::Result<std::vector<LrclibRecord>>::Err(
+                core::ErrorCode::NetworkFailure,
+                "LRCLIB /api/search HTTP error",
+                static_cast<std::int32_t>(http.statusCode));
+        }
+
+        try {
+            const auto json = nlohmann::json::parse(http.body);
+            if (!json.is_array()) {
+                return core::Result<std::vector<LrclibRecord>>::Err(
+                    core::ErrorCode::ParseFailure, "LRCLIB /api/search did not return a JSON array");
+            }
+
+            std::vector<LrclibRecord> records;
+            records.reserve(json.size());
+            for (const auto& item : json) {
+                if (auto rec = ParseRecordJson(item, false)) {
+                    records.push_back(std::move(*rec));
+                }
+            }
+            return core::Result<std::vector<LrclibRecord>>::Ok(std::move(records));
+        } catch (const std::exception& ex) {
+            return core::Result<std::vector<LrclibRecord>>::Err(
+                core::ErrorCode::ParseFailure, std::string("LRCLIB /api/search JSON parse error: ") + ex.what());
+        }
+    }
 };
 
 LrclibClient::LrclibClient()
@@ -388,43 +429,18 @@ core::Result<std::vector<LrclibRecord>> LrclibClient::Search(
     if (!track.artist.empty()) {
         query += "&artist_name=" + UrlEncodeUtf8(track.artist);
     }
+    return impl_->ExecuteSearchPath(query, cancelFlag);
+}
 
-    auto res = impl_->PerformGet(Utf8ToWide(query), cancelFlag);
-    if (!res.ok()) {
+core::Result<std::vector<LrclibRecord>> LrclibClient::SearchByQuery(
+    std::string_view queryText,
+    const std::atomic<bool>& cancelFlag) {
+    if (queryText.empty()) {
         return core::Result<std::vector<LrclibRecord>>::Err(
-            res.error().code, res.error().message, res.error().nativeCode);
+            core::ErrorCode::InvalidArgument, "Search query is empty");
     }
-
-    const auto& http = res.value();
-    if (http.statusCode == 404) {
-        return core::Result<std::vector<LrclibRecord>>::Ok({});
-    }
-    if (http.statusCode < 200 || http.statusCode >= 300) {
-        return core::Result<std::vector<LrclibRecord>>::Err(
-            core::ErrorCode::NetworkFailure,
-            "LRCLIB /api/search HTTP error",
-            static_cast<std::int32_t>(http.statusCode));
-    }
-
-    try {
-        const auto json = nlohmann::json::parse(http.body);
-        if (!json.is_array()) {
-            return core::Result<std::vector<LrclibRecord>>::Err(
-                core::ErrorCode::ParseFailure, "LRCLIB /api/search did not return a JSON array");
-        }
-
-        std::vector<LrclibRecord> records;
-        records.reserve(json.size());
-        for (const auto& item : json) {
-            if (auto rec = ParseRecordJson(item, false)) {
-                records.push_back(std::move(*rec));
-            }
-        }
-        return core::Result<std::vector<LrclibRecord>>::Ok(std::move(records));
-    } catch (const std::exception& ex) {
-        return core::Result<std::vector<LrclibRecord>>::Err(
-            core::ErrorCode::ParseFailure, std::string("LRCLIB /api/search JSON parse error: ") + ex.what());
-    }
+    const std::string query = "/api/search?q=" + UrlEncodeUtf8(queryText);
+    return impl_->ExecuteSearchPath(query, cancelFlag);
 }
 
 } // namespace lyrx::lyrics

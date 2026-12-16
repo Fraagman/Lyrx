@@ -320,6 +320,7 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\ui\FlyoutMenu.cpp" />
     <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\ui\HoverOverlay.cpp" />
     <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\ui\SettingsWindow.cpp" />
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\ui\TapToSyncHud.cpp" />
     <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\ui\UpdateChecker.cpp" />
     <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\ui\WarpAlignHud.cpp" />
     <Natvis Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\_deps\nlohmann_json-src\nlohmann_json.natvis">

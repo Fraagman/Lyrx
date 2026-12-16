@@ -1,37 +1,37 @@
-Start testing: Dec 15 14:55 India Standard Time
+Start testing: Dec 16 17:10 India Standard Time
 ----------------------------------------------------------
 1/5 Testing: core_smoke
 1/5 Test: core_smoke
 Command: "C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/Release/lyrx_core_smoke.exe"
 Directory: C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build
-"core_smoke" start time: Dec 15 14:55 India Standard Time
+"core_smoke" start time: Dec 16 17:10 India Standard Time
 Output:
 ----------------------------------------------------------
 lyrx_core_smoke passed (headers, sanitizer, filter, interpolator).
 <end of output>
-Test time =   0.02 sec
+Test time =   1.08 sec
 ----------------------------------------------------------
 Test Passed.
-"core_smoke" end time: Dec 15 14:55 India Standard Time
-"core_smoke" time elapsed: 00:00:00
+"core_smoke" end time: Dec 16 17:10 India Standard Time
+"core_smoke" time elapsed: 00:00:01
 ----------------------------------------------------------
 
 2/5 Testing: lyrics_media_test
 2/5 Test: lyrics_media_test
 Command: "C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/Release/lyrx_lyrics_media_test.exe"
 Directory: C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build
-"lyrics_media_test" start time: Dec 15 14:55 India Standard Time
+"lyrics_media_test" start time: Dec 16 17:10 India Standard Time
 Output:
 ----------------------------------------------------------
-[14:55:12.851] [INFO ] [Lyrics] Lyrics worker thread started
-[14:55:12.867] [INFO ] [Lyrics] Loaded local lyrics for 'test_artist::test_song' (2 candidate(s))
-[14:55:12.870] [INFO ] [Lyrics] Lyrics worker thread stopped
+[17:10:17.496] [INFO ] [Lyrics] Lyrics worker thread started
+[17:10:17.498] [INFO ] [Lyrics] Loaded local lyrics for 'test_artist::test_song' (2 candidate(s))
+[17:10:17.528] [INFO ] [Lyrics] Lyrics worker thread stopped
 lyrics_media_test passed all assertions.
 <end of output>
-Test time =   0.04 sec
+Test time =   0.95 sec
 ----------------------------------------------------------
 Test Passed.
-"lyrics_media_test" end time: Dec 15 14:55 India Standard Time
+"lyrics_media_test" end time: Dec 16 17:10 India Standard Time
 "lyrics_media_test" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -39,54 +39,54 @@ Test Passed.
 3/5 Test: config_presets_test
 Command: "C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/Release/lyrx_config_presets_test.exe"
 Directory: C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build
-"config_presets_test" start time: Dec 15 14:55 India Standard Time
+"config_presets_test" start time: Dec 16 17:10 India Standard Time
 Output:
 ----------------------------------------------------------
-[14:55:12.888] [INFO ] [Config] No existing config found; using first-launch defaults.
-[14:55:12.920] [ERROR] [Config] Malformed JSON in config file.
+[17:10:19.296] [INFO ] [Config] No existing config found; using first-launch defaults.
+[17:10:19.319] [ERROR] [Config] Malformed JSON in config file.
 config_presets_test passed.
 <end of output>
-Test time =   0.05 sec
+Test time =   1.38 sec
 ----------------------------------------------------------
 Test Passed.
-"config_presets_test" end time: Dec 15 14:55 India Standard Time
-"config_presets_test" time elapsed: 00:00:00
+"config_presets_test" end time: Dec 16 17:10 India Standard Time
+"config_presets_test" time elapsed: 00:00:01
 ----------------------------------------------------------
 
 4/5 Testing: ui_teardown_test
 4/5 Test: ui_teardown_test
 Command: "C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/Release/lyrx_ui_teardown_test.exe"
 Directory: C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build
-"ui_teardown_test" start time: Dec 15 14:55 India Standard Time
+"ui_teardown_test" start time: Dec 16 17:10 India Standard Time
 Output:
 ----------------------------------------------------------
-[14:55:13.004] [INFO ] [Settings] Opened on-demand Fluent Settings window (mica=true, dark=true)
-[14:55:13.386] [INFO ] [Settings] Closed Settings window and freed D3D11/ImGui resources
-[14:55:13.429] [INFO ] [Settings] Opened on-demand Fluent Settings window (mica=true, dark=true)
-[14:55:13.817] [INFO ] [Settings] Closed Settings window and freed D3D11/ImGui resources
+[17:10:20.659] [INFO ] [Settings] Opened on-demand Fluent Settings window (mica=true, dark=true)
+[17:10:21.029] [INFO ] [Settings] Closed Settings window and freed D3D11/ImGui resources
+[17:10:21.070] [INFO ] [Settings] Opened on-demand Fluent Settings window (mica=true, dark=true)
+[17:10:21.445] [INFO ] [Settings] Closed Settings window and freed D3D11/ImGui resources
 ui_teardown_test passed.
 <end of output>
-Test time =   0.90 sec
+Test time =   1.89 sec
 ----------------------------------------------------------
 Test Passed.
-"ui_teardown_test" end time: Dec 15 14:55 India Standard Time
-"ui_teardown_test" time elapsed: 00:00:00
+"ui_teardown_test" end time: Dec 16 17:10 India Standard Time
+"ui_teardown_test" time elapsed: 00:00:01
 ----------------------------------------------------------
 
 5/5 Testing: milestone5_audit_test
 5/5 Test: milestone5_audit_test
 Command: "C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build/Release/lyrx_milestone5_audit_test.exe"
 Directory: C:/Users/omrai/OneDrive/Documents/GitHub/Lyrx/build
-"milestone5_audit_test" start time: Dec 15 14:55 India Standard Time
+"milestone5_audit_test" start time: Dec 16 17:10 India Standard Time
 Output:
 ----------------------------------------------------------
 milestone5_audit_test passed.
 <end of output>
-Test time =   2.97 sec
+Test time =   0.45 sec
 ----------------------------------------------------------
 Test Passed.
-"milestone5_audit_test" end time: Dec 15 14:55 India Standard Time
-"milestone5_audit_test" time elapsed: 00:00:02
+"milestone5_audit_test" end time: Dec 16 17:10 India Standard Time
+"milestone5_audit_test" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-End testing: Dec 15 14:55 India Standard Time
+End testing: Dec 16 17:10 India Standard Time

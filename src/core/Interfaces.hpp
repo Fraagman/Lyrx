@@ -54,9 +54,16 @@ public:
     virtual ~ILyricsEngine() = default;
     virtual Result<void> Start(ILyricsObserver* observer) = 0;
     virtual void Stop() = 0;
-    virtual void RequestLyricsAsync(const MediaTrackInfo& track, bool preferOriginalScript) = 0;
+    virtual void RequestLyricsAsync(
+        const MediaTrackInfo& track,
+        bool preferOriginalScript,
+        bool preferNativeEvenIfUnsynced = false) = 0;
     virtual void CycleAlternateAsync(const std::string& trackKey) = 0;
     virtual void SetTrackOffsetMs(const std::string& trackKey, std::int32_t offsetMs) = 0;
+    virtual void SetTrackScrollSpeed(const std::string& trackKey, float speedMultiplier) = 0;
+    virtual void SaveTapSyncedLrcAsync(
+        const std::string& trackKey,
+        std::vector<LyricLine> stampedLines) = 0;
 };
 
 // --- Render Interfaces ---

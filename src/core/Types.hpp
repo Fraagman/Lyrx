@@ -119,6 +119,7 @@ struct LyricLine {
     std::int64_t endMs = 0;
     std::vector<LyricWord> words;
     bool isInstrumental = false;
+    bool hasStanzaBreakBefore = false;
 };
 
 struct LyricsCandidateInfo {
@@ -135,6 +136,8 @@ struct LyricsDocument {
     LyricsSyncKind syncKind = LyricsSyncKind::None;
     bool isEstimatedScroll = false;
     std::int32_t offsetMs = 0;
+    std::int64_t durationMs = 0;
+    float scrollSpeedMultiplier = 1.0f;
     std::string activeCandidateId;
     std::vector<LyricLine> lines;
     std::vector<LyricsCandidateInfo> alternates;
@@ -166,7 +169,26 @@ enum class SyncGranularity : std::uint8_t {
 enum class TransitionMode : std::uint8_t {
     Instant = 0,
     Crossfade,
-    VerticalSlide
+    VerticalSlide,
+    BlurFade,
+    ScalePop,
+    HorizontalWipe,
+    SpringBounce
+};
+
+enum class GapIndicatorStyle : std::uint8_t {
+    MusicIcon = 0,
+    BreathingDots,
+    MinimalEqualizer,
+    TrackInfo,
+    Hidden
+};
+
+enum class AlbumArtAlignment : std::uint8_t {
+    Left = 0,
+    Right,
+    Top,
+    Bottom
 };
 
 enum class LayoutOrientation : std::uint8_t {
@@ -225,6 +247,7 @@ struct CardSettings {
     float backgroundOpacity = 0.72f;
     bool showHairlineBorder = true;
     bool showAlbumArt = false;
+    AlbumArtAlignment albumArtAlignment = AlbumArtAlignment::Left;
     float paddingPx = 16.0f;
 };
 
@@ -251,6 +274,7 @@ struct VisualSettings {
     HighlightStyle highlightStyle = HighlightStyle::ColorSweep;
     float highlightIntensity = 1.0f;
     TransitionMode transitionMode = TransitionMode::VerticalSlide;
+    GapIndicatorStyle gapIndicatorStyle = GapIndicatorStyle::MusicIcon;
     TypographySettings typography;
     ShadowSettings shadow;
     CardSettings card;
@@ -267,13 +291,17 @@ struct SceneProfile {
 
 struct AppConfig {
     VisualSettings visual;
-    ZOrderMode zOrderMode = ZOrderMode::AlwaysOnTop;
+    ZOrderMode zOrderMode = ZOrderMode::DesktopLayer;
     bool hoverControlsEnabled = true;
     bool clickThroughLocked = false;
     bool preferOriginalScript = true;
-    bool autoHideOnPause = false;
-    std::uint32_t autoHideDelaySec = 15;
+    bool preferNativeScriptEvenIfUnsynced = false;
+    bool autoHideOnPause = true;
+    std::uint32_t autoHideDelaySec = 4;
     bool hideInFullscreen = true;
+    bool launchAtStartup = true;
+    bool hasCompletedFirstRun = false;
+    bool showIntroText = true;
     SourceFilterMode sourceFilterMode = SourceFilterMode::AllPlayers;
     std::vector<std::string> sourceFilterAppIds;
     std::string activeSceneId;

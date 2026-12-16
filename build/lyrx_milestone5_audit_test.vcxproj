@@ -126,7 +126,7 @@
       <ProxyFileName>%(Filename)_p.c</ProxyFileName>
     </Midl>
     <Link>
-      <AdditionalDependencies>Debug\lyrx_core.lib;Debug\lyrx_render.lib;Debug\lyrx_app.lib;user32.lib;Debug\lyrx_media.lib;WindowsApp.lib;windowscodecs.lib;Debug\lyrx_lyrics.lib;_deps\ryml-build\Debug\ryml.lib;Debug\lyrx_ui.lib;Debug\lyrx_render.lib;dxguid.lib;d2d1.lib;dwrite.lib;dcomp.lib;Debug\lyrx_config.lib;Debug\lyrx_core.lib;user32.lib;shell32.lib;ole32.lib;winhttp.lib;Debug\lyrx_imgui.lib;d3d11.lib;dxgi.lib;dwmapi.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
+      <AdditionalDependencies>Debug\lyrx_core.lib;Debug\lyrx_render.lib;Debug\lyrx_app.lib;user32.lib;Debug\lyrx_media.lib;WindowsApp.lib;windowscodecs.lib;Debug\lyrx_lyrics.lib;_deps\ryml-build\Debug\ryml.lib;Debug\lyrx_ui.lib;Debug\lyrx_render.lib;dxguid.lib;d2d1.lib;dwrite.lib;dcomp.lib;Debug\lyrx_config.lib;Debug\lyrx_core.lib;user32.lib;shell32.lib;ole32.lib;winhttp.lib;Debug\lyrx_imgui.lib;d3d11.lib;dxgi.lib;dwmapi.lib;advapi32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
       <DataExecutionPrevention></DataExecutionPrevention>
@@ -186,7 +186,7 @@
       <ProxyFileName>%(Filename)_p.c</ProxyFileName>
     </Midl>
     <Link>
-      <AdditionalDependencies>Release\lyrx_core.lib;Release\lyrx_render.lib;Release\lyrx_app.lib;user32.lib;Release\lyrx_media.lib;WindowsApp.lib;windowscodecs.lib;Release\lyrx_lyrics.lib;_deps\ryml-build\Release\ryml.lib;Release\lyrx_ui.lib;Release\lyrx_render.lib;dxguid.lib;d2d1.lib;dwrite.lib;dcomp.lib;Release\lyrx_config.lib;Release\lyrx_core.lib;user32.lib;shell32.lib;ole32.lib;winhttp.lib;Release\lyrx_imgui.lib;d3d11.lib;dxgi.lib;dwmapi.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
+      <AdditionalDependencies>Release\lyrx_core.lib;Release\lyrx_render.lib;Release\lyrx_app.lib;user32.lib;Release\lyrx_media.lib;WindowsApp.lib;windowscodecs.lib;Release\lyrx_lyrics.lib;_deps\ryml-build\Release\ryml.lib;Release\lyrx_ui.lib;Release\lyrx_render.lib;dxguid.lib;d2d1.lib;dwrite.lib;dcomp.lib;Release\lyrx_config.lib;Release\lyrx_core.lib;user32.lib;shell32.lib;ole32.lib;winhttp.lib;Release\lyrx_imgui.lib;d3d11.lib;dxgi.lib;dwmapi.lib;advapi32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
       <DataExecutionPrevention></DataExecutionPrevention>
@@ -246,7 +246,7 @@
       <ProxyFileName>%(Filename)_p.c</ProxyFileName>
     </Midl>
     <Link>
-      <AdditionalDependencies>MinSizeRel\lyrx_core.lib;MinSizeRel\lyrx_render.lib;MinSizeRel\lyrx_app.lib;user32.lib;MinSizeRel\lyrx_media.lib;WindowsApp.lib;windowscodecs.lib;MinSizeRel\lyrx_lyrics.lib;_deps\ryml-build\MinSizeRel\ryml.lib;MinSizeRel\lyrx_ui.lib;MinSizeRel\lyrx_render.lib;dxguid.lib;d2d1.lib;dwrite.lib;dcomp.lib;MinSizeRel\lyrx_config.lib;MinSizeRel\lyrx_core.lib;user32.lib;shell32.lib;ole32.lib;winhttp.lib;MinSizeRel\lyrx_imgui.lib;d3d11.lib;dxgi.lib;dwmapi.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
+      <AdditionalDependencies>MinSizeRel\lyrx_core.lib;MinSizeRel\lyrx_render.lib;MinSizeRel\lyrx_app.lib;user32.lib;MinSizeRel\lyrx_media.lib;WindowsApp.lib;windowscodecs.lib;MinSizeRel\lyrx_lyrics.lib;_deps\ryml-build\MinSizeRel\ryml.lib;MinSizeRel\lyrx_ui.lib;MinSizeRel\lyrx_render.lib;dxguid.lib;d2d1.lib;dwrite.lib;dcomp.lib;MinSizeRel\lyrx_config.lib;MinSizeRel\lyrx_core.lib;user32.lib;shell32.lib;ole32.lib;winhttp.lib;MinSizeRel\lyrx_imgui.lib;d3d11.lib;dxgi.lib;dwmapi.lib;advapi32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
       <DataExecutionPrevention></DataExecutionPrevention>
@@ -305,7 +305,7 @@
       <ProxyFileName>%(Filename)_p.c</ProxyFileName>
     </Midl>
     <Link>
-      <AdditionalDependencies>RelWithDebInfo\lyrx_core.lib;RelWithDebInfo\lyrx_render.lib;RelWithDebInfo\lyrx_app.lib;user32.lib;RelWithDebInfo\lyrx_media.lib;WindowsApp.lib;windowscodecs.lib;RelWithDebInfo\lyrx_lyrics.lib;_deps\ryml-build\RelWithDebInfo\ryml.lib;RelWithDebInfo\lyrx_ui.lib;RelWithDebInfo\lyrx_render.lib;dxguid.lib;d2d1.lib;dwrite.lib;dcomp.lib;RelWithDebInfo\lyrx_config.lib;RelWithDebInfo\lyrx_core.lib;user32.lib;shell32.lib;ole32.lib;winhttp.lib;RelWithDebInfo\lyrx_imgui.lib;d3d11.lib;dxgi.lib;dwmapi.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
+      <AdditionalDependencies>RelWithDebInfo\lyrx_core.lib;RelWithDebInfo\lyrx_render.lib;RelWithDebInfo\lyrx_app.lib;user32.lib;RelWithDebInfo\lyrx_media.lib;WindowsApp.lib;windowscodecs.lib;RelWithDebInfo\lyrx_lyrics.lib;_deps\ryml-build\RelWithDebInfo\ryml.lib;RelWithDebInfo\lyrx_ui.lib;RelWithDebInfo\lyrx_render.lib;dxguid.lib;d2d1.lib;dwrite.lib;dcomp.lib;RelWithDebInfo\lyrx_config.lib;RelWithDebInfo\lyrx_core.lib;user32.lib;shell32.lib;ole32.lib;winhttp.lib;RelWithDebInfo\lyrx_imgui.lib;d3d11.lib;dxgi.lib;dwmapi.lib;advapi32.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;comdlg32.lib;advapi32.lib</AdditionalDependencies>
       <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalOptions>%(AdditionalOptions) /machine:x64</AdditionalOptions>
       <DataExecutionPrevention></DataExecutionPrevention>

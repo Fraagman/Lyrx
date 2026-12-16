@@ -71,10 +71,29 @@ inline constexpr std::array<std::pair<core::HighlightStyle, std::string_view>, 3
     {core::HighlightStyle::SubtleWordPop, "SubtleWordPop"}
 }};
 
-inline constexpr std::array<std::pair<core::TransitionMode, std::string_view>, 3> kTransitionModeMap{{
+inline constexpr std::array<std::pair<core::TransitionMode, std::string_view>, 7> kTransitionModeMap{{
     {core::TransitionMode::Instant, "Instant"},
     {core::TransitionMode::Crossfade, "Crossfade"},
-    {core::TransitionMode::VerticalSlide, "VerticalSlide"}
+    {core::TransitionMode::VerticalSlide, "VerticalSlide"},
+    {core::TransitionMode::BlurFade, "BlurFade"},
+    {core::TransitionMode::ScalePop, "ScalePop"},
+    {core::TransitionMode::HorizontalWipe, "HorizontalWipe"},
+    {core::TransitionMode::SpringBounce, "SpringBounce"}
+}};
+
+inline constexpr std::array<std::pair<core::GapIndicatorStyle, std::string_view>, 5> kGapIndicatorMap{{
+    {core::GapIndicatorStyle::MusicIcon, "MusicIcon"},
+    {core::GapIndicatorStyle::BreathingDots, "BreathingDots"},
+    {core::GapIndicatorStyle::MinimalEqualizer, "MinimalEqualizer"},
+    {core::GapIndicatorStyle::TrackInfo, "TrackInfo"},
+    {core::GapIndicatorStyle::Hidden, "Hidden"}
+}};
+
+inline constexpr std::array<std::pair<core::AlbumArtAlignment, std::string_view>, 4> kAlbumArtAlignmentMap{{
+    {core::AlbumArtAlignment::Left, "Left"},
+    {core::AlbumArtAlignment::Right, "Right"},
+    {core::AlbumArtAlignment::Top, "Top"},
+    {core::AlbumArtAlignment::Bottom, "Bottom"}
 }};
 
 inline constexpr std::array<std::pair<core::TextAlign, std::string_view>, 3> kTextAlignMap{{
@@ -321,6 +340,7 @@ inline Json VisualSettingsToJson(const core::VisualSettings& v, bool includeWarp
         {"highlightStyle", EnumToString(v.highlightStyle, kHighlightStyleMap)},
         {"highlightIntensity", v.highlightIntensity},
         {"transitionMode", EnumToString(v.transitionMode, kTransitionModeMap)},
+        {"gapIndicatorStyle", EnumToString(v.gapIndicatorStyle, kGapIndicatorMap)},
         {"typography", {
             {"primaryFontFamily", v.typography.primaryFontFamily},
             {"fallbackFontFamily", v.typography.fallbackFontFamily},
@@ -347,6 +367,7 @@ inline Json VisualSettingsToJson(const core::VisualSettings& v, bool includeWarp
             {"backgroundOpacity", v.card.backgroundOpacity},
             {"showHairlineBorder", v.card.showHairlineBorder},
             {"showAlbumArt", v.card.showAlbumArt},
+            {"albumArtAlignment", EnumToString(v.card.albumArtAlignment, kAlbumArtAlignmentMap)},
             {"paddingPx", v.card.paddingPx}
         }}
     };
@@ -398,6 +419,9 @@ inline core::Result<core::VisualSettings> JsonToVisualSettings(const Json& obj, 
         return core::Result<core::VisualSettings>::Err(r.error().code, r.error().message);
     }
     if (auto r = ReadOptionalEnum(obj, "transitionMode", path, kTransitionModeMap, v.transitionMode); !r) {
+        return core::Result<core::VisualSettings>::Err(r.error().code, r.error().message);
+    }
+    if (auto r = ReadOptionalEnum(obj, "gapIndicatorStyle", path, kGapIndicatorMap, v.gapIndicatorStyle); !r) {
         return core::Result<core::VisualSettings>::Err(r.error().code, r.error().message);
     }
 
@@ -498,6 +522,9 @@ inline core::Result<core::VisualSettings> JsonToVisualSettings(const Json& obj, 
             return core::Result<core::VisualSettings>::Err(r.error().code, r.error().message);
         }
         if (auto r = ReadOptionalBool(c, "showAlbumArt", cPath, v.card.showAlbumArt); !r) {
+            return core::Result<core::VisualSettings>::Err(r.error().code, r.error().message);
+        }
+        if (auto r = ReadOptionalEnum(c, "albumArtAlignment", cPath, kAlbumArtAlignmentMap, v.card.albumArtAlignment); !r) {
             return core::Result<core::VisualSettings>::Err(r.error().code, r.error().message);
         }
         if (auto r = ReadOptionalFloat(c, "paddingPx", cPath, 0.0f, 200.0f, v.card.paddingPx); !r) {

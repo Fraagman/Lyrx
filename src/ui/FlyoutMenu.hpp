@@ -16,6 +16,7 @@ struct FlyoutMenuState {
     bool warpAlignActive = false;
     bool clickThroughLocked = false;
     bool hoverBarEnabled = true;
+    bool plainLyricsActive = false;
 };
 
 struct FlyoutMenuCallbacks {
@@ -24,6 +25,7 @@ struct FlyoutMenuCallbacks {
     std::function<void()> onToggleAlignSurface;
     std::function<void()> onToggleClickThrough;
     std::function<void()> onToggleHoverBar;
+    std::function<void()> onOpenTapToSync;
     std::function<void()> onOpenSettings;
     std::function<void()> onExit;
 };

@@ -68,8 +68,9 @@ void TestMetadataSanitizer() {
         const auto m = MetadataSanitizer::Sanitize(
             "Arijit Singh - Tum Hi Ho (Official Music Video) [4K] | T-Series",
             "T-Series - Topic");
-        LYRX_CHECK(m.artist == "T-Series");
-        LYRX_CHECK(m.title == "Arijit Singh - Tum Hi Ho");
+        LYRX_CHECK(m.artist == "Arijit Singh");
+        LYRX_CHECK(m.title == "Tum Hi Ho");
+        LYRX_CHECK(m.trackKey == "arijit_singh::tum_hi_ho");
     }
 
     {
@@ -95,6 +96,32 @@ void TestMetadataSanitizer() {
         LYRX_CHECK(m.artist == "YOASOBI");
         LYRX_CHECK(m.title == U8(u8"\u30a2\u30a4\u30c9\u30eb"));
         LYRX_CHECK(!m.trackKey.empty());
+    }
+
+    // Bollywood / Hindi noise stripping + primary artist extraction
+    {
+        const auto m = MetadataSanitizer::Sanitize(
+            "Tum Hi Ho (From \"Aashiqui 2\") Full Video Song [4K] | T-Series",
+            "Arijit Singh");
+        LYRX_CHECK(m.title == "Tum Hi Ho");
+        LYRX_CHECK(m.artist == "Arijit Singh");
+        LYRX_CHECK(m.primaryArtist == "Arijit Singh");
+    }
+
+    {
+        const auto m = MetadataSanitizer::Sanitize(
+            "Kesariya (From \"Brahmastra\") Lyrical - Jhankar Remastered | Zee Music",
+            "Pritam, Arijit Singh & Amitabh Bhattacharya");
+        LYRX_CHECK(m.title == "Kesariya");
+        LYRX_CHECK(m.primaryArtist == "Pritam");
+    }
+
+    {
+        const auto m = MetadataSanitizer::Sanitize(
+            "Movie: Sholay | Yeh Dosti Hum Nahi Todenge - Original Motion Picture Soundtrack HD | Saregama",
+            "Kishore Kumar feat. Manna Dey");
+        LYRX_CHECK(m.title == "Yeh Dosti Hum Nahi Todenge");
+        LYRX_CHECK(m.primaryArtist == "Kishore Kumar");
     }
 }
 
@@ -231,17 +258,34 @@ lines:
     LYRX_CHECK(sDoc.lines[3].startMs == 40000);
     LYRX_CHECK(sDoc.lines[3].endMs == 50000);
 
-    // 4. Plain text fallback
-    const std::string plain = "Line one\n\nLine two\nLine three\n";
+    // 4. Plain text weighted vocal-window estimator (10% intro / 8% outro, char weighting, stanza pause)
+    const std::string plain = "Line one\n\nLine two is much longer\nLine three\n";
     const auto plainRes = LyricsParser::ParsePlainText(plain, 30000);
     LYRX_CHECK(plainRes.ok());
     const auto& pDoc = plainRes.value();
     LYRX_CHECK(pDoc.syncKind == LyricsSyncKind::Plain);
     LYRX_CHECK(pDoc.isEstimatedScroll);
+    LYRX_CHECK(pDoc.durationMs == 30000);
     LYRX_CHECK(pDoc.lines.size() == 3);
-    LYRX_CHECK(pDoc.lines[0].startMs == 0);
-    LYRX_CHECK(pDoc.lines[0].endMs == 10000);
-    LYRX_CHECK(pDoc.lines[2].endMs == 30000);
+    // 10% of 30000ms = 3000ms intro buffer
+    LYRX_CHECK(pDoc.lines[0].startMs == 3000);
+    LYRX_CHECK(!pDoc.lines[0].hasStanzaBreakBefore);
+    LYRX_CHECK(pDoc.lines[1].hasStanzaBreakBefore);
+    // Blank line adds a stanza pause between line 0 and line 1
+    LYRX_CHECK(pDoc.lines[1].startMs > pDoc.lines[0].endMs);
+    // Longer line gets more active duration than shorter line
+    LYRX_CHECK((pDoc.lines[1].endMs - pDoc.lines[1].startMs) > (pDoc.lines[2].endMs - pDoc.lines[2].startMs));
+    // 8% outro buffer of 30000ms = 2400ms => ends at 27600ms
+    LYRX_CHECK(pDoc.lines[2].endMs == 27600);
+
+    // 4b. LRC formatter preserves timestamps cleanly for Tap-to-Sync save
+    const std::string formatted = LyricsParser::FormatLrc(pDoc.lines, "Demo Track", "Demo Artist");
+    LYRX_CHECK(formatted.find("[ti:Demo Track]") != std::string::npos);
+    LYRX_CHECK(formatted.find("[00:03.00] Line one") != std::string::npos);
+    const auto reparsed = LyricsParser::ParseLrc(formatted, 30000);
+    LYRX_CHECK(reparsed.ok());
+    LYRX_CHECK(reparsed.value().syncKind == LyricsSyncKind::LineSynced);
+    LYRX_CHECK(reparsed.value().lines.size() == 3);
 
     // 5. ParseBest priority: YAML > LRC > Plain
     const auto bestRes = LyricsParser::ParseBest(yaml, stdLrc, plain, 180000);
@@ -286,6 +330,23 @@ void TestScriptScorer() {
         // When preferOriginalScript is false, WordSynced wins over LineSynced regardless of script.
         const auto rankedNeutral = ScriptScorer::RankCandidates(candidates, targetDur, false);
         LYRX_CHECK(candidates[rankedNeutral[0]].syncKind == LyricsSyncKind::WordSynced);
+    }
+
+    // Sync-first guarantee: synced Latin outranks unsynced Devanagari by default,
+    // unless preferNativeEvenIfUnsynced == true.
+    {
+        std::vector<CandidateScoreInput> candidates = {
+            {"unsynced_hindi", LyricsSyncKind::Plain, ScriptType::Devanagari, 240000, true, false, 1.0, false},
+            {"synced_romanized", LyricsSyncKind::LineSynced, ScriptType::Latin, 240500, true, false, 1.0, false}
+        };
+
+        const auto syncFirst = ScriptScorer::RankCandidates(candidates, targetDur, true, false);
+        LYRX_CHECK(candidates[syncFirst[0]].id == "synced_romanized");
+
+        const auto nativeFirst = ScriptScorer::RankCandidates(candidates, targetDur, true, true);
+        LYRX_CHECK(candidates[nativeFirst[0]].id == "unsynced_hindi");
+
+        LYRX_CHECK(ScriptScorer::ComputeFuzzyTitleSimilarity("Tum Hi Ho", "Tum Hi Ho (From Aashiqui 2)") > 0.70);
     }
 }
 

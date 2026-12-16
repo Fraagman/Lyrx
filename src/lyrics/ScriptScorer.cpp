@@ -2,9 +2,11 @@
 
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <cmath>
 #include <cstdlib>
 #include <numeric>
+#include <unordered_set>
 
 namespace lyrx::lyrics {
 
@@ -154,16 +156,94 @@ constexpr std::array<core::ScriptType, kTrackedScripts> kIndexToScript = {
     core::ScriptType::Gurmukhi,
 };
 
-std::int64_t SyncRank(core::LyricsSyncKind kind) noexcept {
-    switch (kind) {
-    case core::LyricsSyncKind::WordSynced: return 3;
-    case core::LyricsSyncKind::LineSynced: return 2;
-    case core::LyricsSyncKind::Plain:      return 1;
-    default:                               return 0;
+std::vector<std::string> TokenizeNormalized(std::string_view text) {
+    std::vector<std::string> tokens;
+    std::string cur;
+    for (unsigned char c : text) {
+        if (c < 0x80) {
+            if (std::isalnum(c) != 0) {
+                cur.push_back(static_cast<char>(std::tolower(c)));
+            } else if (!cur.empty()) {
+                tokens.push_back(std::move(cur));
+                cur.clear();
+            }
+        } else {
+            cur.push_back(static_cast<char>(c));
+        }
     }
+    if (!cur.empty()) {
+        tokens.push_back(std::move(cur));
+    }
+    return tokens;
+}
+
+std::string JoinTokens(const std::vector<std::string>& tokens) {
+    std::string s;
+    for (const auto& t : tokens) {
+        s += t;
+    }
+    return s;
 }
 
 } // namespace
+
+double ScriptScorer::ComputeFuzzyTitleSimilarity(std::string_view a, std::string_view b) {
+    const auto tokA = TokenizeNormalized(a);
+    const auto tokB = TokenizeNormalized(b);
+    if (tokA.empty() || tokB.empty()) {
+        return 0.0;
+    }
+    const std::string flatA = JoinTokens(tokA);
+    const std::string flatB = JoinTokens(tokB);
+    if (flatA == flatB) {
+        return 1.0;
+    }
+
+    std::unordered_set<std::string> setA(tokA.begin(), tokA.end());
+    std::unordered_set<std::string> setB(tokB.begin(), tokB.end());
+    std::size_t intersection = 0;
+    for (const auto& t : setA) {
+        if (setB.contains(t)) {
+            ++intersection;
+        }
+    }
+    const std::size_t uni = setA.size() + setB.size() - intersection;
+    const std::size_t minSet = std::min(setA.size(), setB.size());
+    const double jaccard = (uni > 0) ? (static_cast<double>(intersection) / static_cast<double>(uni)) : 0.0;
+    const double containment = (minSet > 0) ? (static_cast<double>(intersection) / static_cast<double>(minSet)) : 0.0;
+
+    // Also compute normalized Levenshtein similarity on compact alphanumeric string.
+    const std::size_t m = flatA.size();
+    const std::size_t n = flatB.size();
+    double editSim = 0.0;
+    if (m > 0 && n > 0 && m <= 256 && n <= 256) {
+        std::vector<std::size_t> dp(n + 1);
+        std::iota(dp.begin(), dp.end(), 0);
+        for (std::size_t i = 1; i <= m; ++i) {
+            std::size_t prev = dp[0];
+            dp[0] = i;
+            for (std::size_t j = 1; j <= n; ++j) {
+                const std::size_t tmp = dp[j];
+                if (flatA[i - 1] == flatB[j - 1]) {
+                    dp[j] = prev;
+                } else {
+                    dp[j] = 1 + std::min({prev, dp[j], dp[j - 1]});
+                }
+                prev = tmp;
+            }
+        }
+        const std::size_t maxLen = std::max(m, n);
+        editSim = 1.0 - static_cast<double>(dp[n]) / static_cast<double>(maxLen);
+    }
+
+    const bool prefixMatch = (flatA.rfind(flatB, 0) == 0 || flatB.rfind(flatA, 0) == 0);
+    const bool substringHit = (flatA.find(flatB) != std::string::npos || flatB.find(flatA) != std::string::npos);
+    const double tokenScore = (minSet >= 2)
+                                  ? (0.70 * containment + 0.30 * jaccard)
+                                  : jaccard;
+    const double subBoost = prefixMatch ? 0.12 : (substringHit ? 0.08 : 0.0);
+    return std::clamp(std::max(tokenScore, editSim * 0.85 + jaccard * 0.15) + subBoost, 0.0, 1.0);
+}
 
 core::ScriptType ScriptScorer::DetectScript(std::string_view text) {
     std::array<std::size_t, kTrackedScripts> counts{};
@@ -247,37 +327,63 @@ std::string ScriptScorer::ScriptDisplayName(core::ScriptType script) {
 std::int64_t ScriptScorer::ScoreCandidate(
     const CandidateScoreInput& candidate,
     std::int64_t targetDurationMs,
-    bool preferOriginalScript) {
+    bool preferOriginalScript,
+    bool preferNativeEvenIfUnsynced) {
     std::int64_t score = 0;
 
     // 1. Strongly penalize instrumental-only placeholders when lyrics exist.
     if (!candidate.isInstrumental) {
-        score += 100'000'000LL;
+        score += 1'000'000'000LL;
     }
 
-    // 2. Duration tolerance (+/- 3s).
-    bool durationMatch = true;
+    // 2. Duration match (+/- 3s strict, or +/- 12s during fuzzy Pass 3).
+    bool durationMatchStrict = true;
+    bool durationMatchWide = true;
     std::int64_t durationDelta = 0;
     if (targetDurationMs > 0 && candidate.durationMs > 0) {
         durationDelta = std::abs(candidate.durationMs - targetDurationMs);
-        durationMatch = (durationDelta <= kDurationToleranceMs);
-        if (durationMatch) {
-            score += 10'000'000LL;
-        }
-    } else {
-        // Unknown duration is acceptable, though an explicit within-3s match beats it slightly.
-        score += 5'000'000LL;
+        durationMatchStrict = (durationDelta <= kDurationToleranceMs);
+        durationMatchWide = (durationDelta <= kWideDurationToleranceMs);
     }
 
-    // 3. Native non-Latin script preference when duration matches within +/-3s.
-    if (preferOriginalScript && durationMatch && IsNonLatinScript(candidate.script)) {
+    const bool durationAcceptable = candidate.allowWideDurationTolerance ? durationMatchWide : durationMatchStrict;
+    const bool isNative = IsNonLatinScript(candidate.script);
+    const bool isSynced = (candidate.syncKind == core::LyricsSyncKind::WordSynced ||
+                           candidate.syncKind == core::LyricsSyncKind::LineSynced);
+
+    // 3. Synced records ALWAYS outrank plainLyrics unless user opted into "Prefer Native Script Even If Unsynced".
+    if (preferNativeEvenIfUnsynced && preferOriginalScript && durationAcceptable && isNative) {
+        score += 400'000'000LL;
+    }
+
+    if (isSynced) {
+        score += 200'000'000LL;
+    } else if (candidate.syncKind == core::LyricsSyncKind::Plain) {
+        score += 100'000'000LL;
+    }
+
+    if (targetDurationMs > 0 && candidate.durationMs > 0) {
+        if (durationMatchStrict) {
+            score += 10'000'000LL;
+        } else if (candidate.allowWideDurationTolerance && durationMatchWide) {
+            score += 5'000'000LL;
+        }
+    } else {
+        score += 4'000'000LL;
+    }
+
+    // 4. Native non-Latin script breaks ties within the same sync tier (e.g., Devanagari over Romanized).
+    if (preferOriginalScript && durationAcceptable && isNative) {
         score += 1'000'000LL;
     }
 
-    // 4. Sync granularity: WordSynced > LineSynced > Plain.
-    score += SyncRank(candidate.syncKind) * 100'000LL;
+    // 5. Word-synced breaks ties over line-synced within the same script tier.
+    if (candidate.syncKind == core::LyricsSyncKind::WordSynced) {
+        score += 200'000LL;
+    }
 
-    // 5. Closer duration & exact metadata tie-breakers.
+    // 5. Fuzzy title similarity & exact metadata tie-breakers.
+    score += static_cast<std::int64_t>(std::clamp(candidate.titleSimilarity, 0.0, 1.0) * 50'000.0);
     if (candidate.exactMetadataMatch) {
         score += 10'000LL;
     }
@@ -289,13 +395,14 @@ std::int64_t ScriptScorer::ScoreCandidate(
 std::vector<std::size_t> ScriptScorer::RankCandidates(
     const std::vector<CandidateScoreInput>& candidates,
     std::int64_t targetDurationMs,
-    bool preferOriginalScript) {
+    bool preferOriginalScript,
+    bool preferNativeEvenIfUnsynced) {
     std::vector<std::size_t> indices(candidates.size());
     std::iota(indices.begin(), indices.end(), 0);
 
     std::vector<std::int64_t> scores(candidates.size());
     for (std::size_t i = 0; i < candidates.size(); ++i) {
-        scores[i] = ScoreCandidate(candidates[i], targetDurationMs, preferOriginalScript);
+        scores[i] = ScoreCandidate(candidates[i], targetDurationMs, preferOriginalScript, preferNativeEvenIfUnsynced);
     }
 
     std::stable_sort(indices.begin(), indices.end(), [&](std::size_t a, std::size_t b) {

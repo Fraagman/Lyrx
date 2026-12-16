@@ -2,6 +2,8 @@
 
 #include "core/Interfaces.hpp"
 
+#include <cstdint>
+#include <functional>
 #include <memory>
 
 namespace lyrx::render {
@@ -34,6 +36,14 @@ public:
     core::Result<void> RenderFrame() override;
     [[nodiscard]] bool NeedsContinuousAnimation() const override;
     [[nodiscard]] std::int64_t GetNextWakeDelayMs() const;
+
+    // Live Re-Anchor helpers for plain-text estimated scroll.
+    bool ReAnchorPlainAtPoint(core::Vec2 dipPoint);
+    void NudgePlainAnchor(int deltaLines);
+
+    // Smooth overlay fade-out / fade-in for auto-hide when paused.
+    void SetFadeTarget(float targetOpacity, std::function<void()> onFadedOut = {});
+    [[nodiscard]] float GetCurrentOverlayOpacity() const noexcept;
 
     // Optional helpers for interactive 3D warp alignment HUD controls.
     void EndWarpCornerDrag();

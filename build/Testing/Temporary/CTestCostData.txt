@@ -1,6 +1,6 @@
-core_smoke 18 0.00107461
-lyrics_media_test 14 0.00295432
-config_presets_test 13 0.00393445
-ui_teardown_test 6 0.149878
-milestone5_audit_test 2 1.48588
+core_smoke 25 0.0430606
+lyrics_media_test 16 0.0596215
+config_presets_test 20 0.0688763
+ui_teardown_test 13 0.145593
+milestone5_audit_test 9 0.0503144
 ---

@@ -248,15 +248,27 @@ void TestConfigManagerRoundTrip() {
     auto firstLoad = store->Load();
     LYRX_CHECK(firstLoad.ok());
     LYRX_CHECK(firstLoad.value().visual.activePreset == PresetId::Ghost);
+    LYRX_CHECK(firstLoad.value().visual.gapIndicatorStyle == GapIndicatorStyle::MusicIcon);
+    LYRX_CHECK(firstLoad.value().visual.card.albumArtAlignment == AlbumArtAlignment::Left);
+    LYRX_CHECK(firstLoad.value().zOrderMode == ZOrderMode::DesktopLayer);
     LYRX_CHECK(firstLoad.value().hoverControlsEnabled);
     LYRX_CHECK(!firstLoad.value().clickThroughLocked);
     LYRX_CHECK(firstLoad.value().preferOriginalScript);
+    LYRX_CHECK(!firstLoad.value().preferNativeScriptEvenIfUnsynced);
+    LYRX_CHECK(firstLoad.value().autoHideOnPause);
+    LYRX_CHECK(firstLoad.value().autoHideDelaySec == 4);
     LYRX_CHECK(firstLoad.value().hideInFullscreen);
+    LYRX_CHECK(firstLoad.value().launchAtStartup);
+    LYRX_CHECK(!firstLoad.value().hasCompletedFirstRun);
+    LYRX_CHECK(firstLoad.value().showIntroText);
     LYRX_CHECK(firstLoad.value().sourceFilterMode == SourceFilterMode::AllPlayers);
 
     // Populate all AppConfig fields
     AppConfig cfg;
     cfg.visual = store->GetBuiltinPreset(PresetId::GlassCard);
+    cfg.visual.transitionMode = TransitionMode::SpringBounce;
+    cfg.visual.gapIndicatorStyle = GapIndicatorStyle::MinimalEqualizer;
+    cfg.visual.card.albumArtAlignment = AlbumArtAlignment::Right;
     cfg.visual.typography.primaryFontFamily = "Segoe UI Variable";
     cfg.visual.typography.fallbackFontFamily = "Yu Gothic UI";
     cfg.visual.warp.enabled = true;
@@ -265,9 +277,13 @@ void TestConfigManagerRoundTrip() {
     cfg.hoverControlsEnabled = false;
     cfg.clickThroughLocked = true;
     cfg.preferOriginalScript = false;
+    cfg.preferNativeScriptEvenIfUnsynced = true;
     cfg.autoHideOnPause = true;
     cfg.autoHideDelaySec = 42;
     cfg.hideInFullscreen = false;
+    cfg.launchAtStartup = false;
+    cfg.hasCompletedFirstRun = true;
+    cfg.showIntroText = false;
     cfg.sourceFilterMode = SourceFilterMode::AllowOnlyList;
     cfg.sourceFilterAppIds = {"Spotify.exe", "msedge.exe"};
 
@@ -295,15 +311,22 @@ void TestConfigManagerRoundTrip() {
     const AppConfig& out = loaded.value();
 
     LYRX_CHECK(out.visual.activePreset == PresetId::GlassCard);
+    LYRX_CHECK(out.visual.transitionMode == TransitionMode::SpringBounce);
+    LYRX_CHECK(out.visual.gapIndicatorStyle == GapIndicatorStyle::MinimalEqualizer);
+    LYRX_CHECK(out.visual.card.albumArtAlignment == AlbumArtAlignment::Right);
     LYRX_CHECK(out.visual.typography.fallbackFontFamily == "Yu Gothic UI");
     LYRX_CHECK(WarpEqual(out.visual.warp, cfg.visual.warp));
     LYRX_CHECK(out.zOrderMode == ZOrderMode::DesktopLayer);
     LYRX_CHECK(out.hoverControlsEnabled == false);
     LYRX_CHECK(out.clickThroughLocked == true);
     LYRX_CHECK(out.preferOriginalScript == false);
+    LYRX_CHECK(out.preferNativeScriptEvenIfUnsynced == true);
     LYRX_CHECK(out.autoHideOnPause == true);
     LYRX_CHECK(out.autoHideDelaySec == 42);
     LYRX_CHECK(out.hideInFullscreen == false);
+    LYRX_CHECK(out.launchAtStartup == false);
+    LYRX_CHECK(out.hasCompletedFirstRun == true);
+    LYRX_CHECK(out.showIntroText == false);
     LYRX_CHECK(out.sourceFilterMode == SourceFilterMode::AllowOnlyList);
     LYRX_CHECK(out.sourceFilterAppIds.size() == 2);
     LYRX_CHECK(out.sourceFilterAppIds[0] == "Spotify.exe");

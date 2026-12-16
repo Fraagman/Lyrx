@@ -29,7 +29,7 @@ constexpr UINT_PTR kFadeTimerId = 101;
 constexpr UINT_PTR kLeaveGraceTimerId = 102;
 constexpr UINT kFadeTickMs = 16;
 constexpr UINT kLeaveGraceMs = 320;
-constexpr float kPillWidthDip = 510.0f;
+constexpr float kPillWidthDip = 564.0f;
 constexpr float kPillHeightDip = 44.0f;
 
 enum class ButtonId : int {
@@ -39,7 +39,8 @@ enum class ButtonId : int {
     Next = 2,
     OffsetMinus = 3,
     OffsetPlus = 4,
-    AltLyrics = 5
+    TapSync = 5,
+    AltLyrics = 6
 };
 
 std::wstring Utf8ToWide(std::string_view utf8) {
@@ -83,10 +84,12 @@ struct HoverOverlay::Impl {
     core::PlaybackStatus playbackStatus = core::PlaybackStatus::Stopped;
     std::int32_t offsetMs = 0;
     std::size_t alternateCount = 0;
+    bool isPlainEstimated = false;
+    float scrollSpeedMultiplier = 1.0f;
 
     ButtonId hoveredButton = ButtonId::None;
     ButtonId pressedButton = ButtonId::None;
-    std::array<D2D1_RECT_F, 6> buttonRects{};
+    std::array<D2D1_RECT_F, 7> buttonRects{};
 
     FluentPalette palette;
     bool darkMode = true;
@@ -291,6 +294,11 @@ struct HoverOverlay::Impl {
         };
 
         buttonRects[static_cast<int>(ButtonId::AltLyrics)] = placeFromRight(68.0f);
+        if (isPlainEstimated) {
+            buttonRects[static_cast<int>(ButtonId::TapSync)] = placeFromRight(66.0f);
+        } else {
+            buttonRects[static_cast<int>(ButtonId::TapSync)] = D2D1::RectF(-1.0f, -1.0f, -1.0f, -1.0f);
+        }
         buttonRects[static_cast<int>(ButtonId::OffsetPlus)] = placeFromRight(46.0f);
         buttonRects[static_cast<int>(ButtonId::OffsetMinus)] = placeFromRight(46.0f);
         right -= 4.0f;
@@ -428,8 +436,14 @@ struct HoverOverlay::Impl {
             }
         };
 
-        drawChip(ButtonId::OffsetMinus, L"-100ms", offsetMs < 0);
-        drawChip(ButtonId::OffsetPlus, L"+100ms", offsetMs > 0);
+        if (isPlainEstimated) {
+            drawChip(ButtonId::OffsetMinus, L"-0.1x", scrollSpeedMultiplier < 0.99f);
+            drawChip(ButtonId::OffsetPlus, L"+0.1x", scrollSpeedMultiplier > 1.01f);
+            drawChip(ButtonId::TapSync, L"Tap Sync", true);
+        } else {
+            drawChip(ButtonId::OffsetMinus, L"-100ms", offsetMs < 0);
+            drawChip(ButtonId::OffsetPlus, L"+100ms", offsetMs > 0);
+        }
         const std::wstring altLabel = alternateCount > 1
                                           ? std::format(L"Alt ({})", alternateCount)
                                           : L"Alt Lyrics";
@@ -538,10 +552,23 @@ struct HoverOverlay::Impl {
                 if (callbacks.onNext) callbacks.onNext();
                 break;
             case ButtonId::OffsetMinus:
-                if (callbacks.onAdjustOffset) callbacks.onAdjustOffset(-100);
+                if (isPlainEstimated) {
+                    if (callbacks.onAdjustScrollSpeed) callbacks.onAdjustScrollSpeed(-0.1f);
+                } else if (callbacks.onAdjustOffset) {
+                    callbacks.onAdjustOffset(-100);
+                }
                 break;
             case ButtonId::OffsetPlus:
-                if (callbacks.onAdjustOffset) callbacks.onAdjustOffset(100);
+                if (isPlainEstimated) {
+                    if (callbacks.onAdjustScrollSpeed) callbacks.onAdjustScrollSpeed(0.1f);
+                } else if (callbacks.onAdjustOffset) {
+                    callbacks.onAdjustOffset(100);
+                }
+                break;
+            case ButtonId::TapSync:
+                if (isPlainEstimated && callbacks.onOpenTapToSync) {
+                    callbacks.onOpenTapToSync();
+                }
                 break;
             case ButtonId::AltLyrics:
                 if (callbacks.onCycleAltLyrics) callbacks.onCycleAltLyrics();
@@ -712,9 +739,14 @@ void HoverOverlay::SetTrackInfo(const core::MediaTrackInfo& track, core::Playbac
     impl_->Render();
 }
 
-void HoverOverlay::SetLyricsMeta(std::int32_t offsetMs, std::size_t alternateCount) {
+void HoverOverlay::SetLyricsMeta(std::int32_t offsetMs,
+                                 std::size_t alternateCount,
+                                 bool isPlainEstimated,
+                                 float scrollSpeedMultiplier) {
     impl_->offsetMs = offsetMs;
     impl_->alternateCount = alternateCount;
+    impl_->isPlainEstimated = isPlainEstimated;
+    impl_->scrollSpeedMultiplier = scrollSpeedMultiplier;
     impl_->Render();
 }
 

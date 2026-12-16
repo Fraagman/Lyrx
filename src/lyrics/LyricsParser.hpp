@@ -4,12 +4,16 @@
 #include "core/Types.hpp"
 
 #include <cstdint>
+#include <string>
 #include <string_view>
+#include <vector>
 
 namespace lyrx::lyrics {
 
 class LyricsParser {
 public:
+    static constexpr double kDefaultIntroRatio = 0.10;
+    static constexpr double kDefaultOutroRatio = 0.08;
     // Parses LRCLIB `lyricsfile` YAML (supports word-level timing and overlapping vocals).
     [[nodiscard]] static core::Result<core::LyricsDocument> ParseLyricsfileYaml(
         std::string_view yaml,
@@ -37,6 +41,19 @@ public:
     [[nodiscard]] static core::Result<core::LyricsDocument> ParseAuto(
         std::string_view content,
         std::int64_t durationMs = 0);
+
+    // Applies weighted vocal-window scheduling (10% intro, 8% outro, char-weighted lines, stanza pauses).
+    static void ApplyWeightedPlainSchedule(
+        std::vector<core::LyricLine>& lines,
+        std::int64_t durationMs,
+        double introRatio = kDefaultIntroRatio,
+        double outroRatio = kDefaultOutroRatio);
+
+    // Formats stamped lyric lines into a standard [mm:ss.xx] LRC file string.
+    [[nodiscard]] static std::string FormatLrc(
+        const std::vector<core::LyricLine>& stampedLines,
+        std::string_view title = {},
+        std::string_view artist = {});
 };
 
 } // namespace lyrx::lyrics

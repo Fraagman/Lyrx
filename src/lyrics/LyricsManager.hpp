@@ -20,9 +20,16 @@ public:
 
     core::Result<void> Start(core::ILyricsObserver* observer) override;
     void Stop() override;
-    void RequestLyricsAsync(const core::MediaTrackInfo& track, bool preferOriginalScript) override;
+    void RequestLyricsAsync(
+        const core::MediaTrackInfo& track,
+        bool preferOriginalScript,
+        bool preferNativeEvenIfUnsynced = false) override;
     void CycleAlternateAsync(const std::string& trackKey) override;
     void SetTrackOffsetMs(const std::string& trackKey, std::int32_t offsetMs) override;
+    void SetTrackScrollSpeed(const std::string& trackKey, float speedMultiplier) override;
+    void SaveTapSyncedLrcAsync(
+        const std::string& trackKey,
+        std::vector<core::LyricLine> stampedLines) override;
 
 private:
     struct Impl;

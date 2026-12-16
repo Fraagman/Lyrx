@@ -5,6 +5,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <algorithm>
 #include <cctype>
 #include <format>
 #include <fstream>
@@ -66,6 +67,7 @@ nlohmann::json SerializeDocument(const core::LyricsDocument& doc) {
             {"startMs", line.startMs},
             {"endMs", line.endMs},
             {"isInstrumental", line.isInstrumental},
+            {"hasStanzaBreakBefore", line.hasStanzaBreakBefore},
             {"words", std::move(wordsJson)}
         });
     }
@@ -75,6 +77,8 @@ nlohmann::json SerializeDocument(const core::LyricsDocument& doc) {
         {"syncKind", static_cast<int>(doc.syncKind)},
         {"isEstimatedScroll", doc.isEstimatedScroll},
         {"offsetMs", doc.offsetMs},
+        {"durationMs", doc.durationMs},
+        {"scrollSpeedMultiplier", doc.scrollSpeedMultiplier},
         {"activeCandidateId", doc.activeCandidateId},
         {"lines", std::move(linesJson)}
     };
@@ -86,6 +90,8 @@ core::LyricsDocument DeserializeDocument(const nlohmann::json& j) {
     doc.syncKind = static_cast<core::LyricsSyncKind>(j.value("syncKind", 0));
     doc.isEstimatedScroll = j.value("isEstimatedScroll", false);
     doc.offsetMs = j.value("offsetMs", 0);
+    doc.durationMs = j.value("durationMs", std::int64_t{0});
+    doc.scrollSpeedMultiplier = std::clamp(j.value("scrollSpeedMultiplier", 1.0f), 0.5f, 2.0f);
     doc.activeCandidateId = j.value("activeCandidateId", std::string{});
 
     if (j.contains("lines") && j["lines"].is_array()) {
@@ -98,6 +104,7 @@ core::LyricsDocument DeserializeDocument(const nlohmann::json& j) {
             line.startMs = lineJson.value("startMs", std::int64_t{0});
             line.endMs = lineJson.value("endMs", std::int64_t{0});
             line.isInstrumental = lineJson.value("isInstrumental", false);
+            line.hasStanzaBreakBefore = lineJson.value("hasStanzaBreakBefore", false);
             if (lineJson.contains("words") && lineJson["words"].is_array()) {
                 for (const auto& wordJson : lineJson["words"]) {
                     if (!wordJson.is_object()) {
@@ -187,6 +194,7 @@ core::Result<CachedLyricsEntry> LocalCache::Load(
         entry.title = root.value("title", std::string{});
         entry.durationBucket = root.value("durationBucket", std::int64_t{0});
         entry.offsetMs = root.value("offsetMs", std::int32_t{0});
+        entry.scrollSpeedMultiplier = std::clamp(root.value("scrollSpeedMultiplier", 1.0f), 0.5f, 2.0f);
         entry.activeCandidateId = root.value("activeCandidateId", std::string{});
 
         if (root.contains("candidates") && root["candidates"].is_array()) {
@@ -248,6 +256,7 @@ core::Result<void> LocalCache::Save(const CachedLyricsEntry& entry) {
         {"title", entry.title},
         {"durationBucket", entry.durationBucket},
         {"offsetMs", entry.offsetMs},
+        {"scrollSpeedMultiplier", entry.scrollSpeedMultiplier},
         {"activeCandidateId", entry.activeCandidateId},
         {"candidates", std::move(candidatesJson)}
     };
@@ -288,7 +297,8 @@ core::Result<void> LocalCache::UpdateSelectionAndOffset(
     std::string_view title,
     std::int64_t durationMs,
     std::optional<std::int32_t> offsetMs,
-    std::optional<std::string> activeCandidateId) {
+    std::optional<std::string> activeCandidateId,
+    std::optional<float> scrollSpeedMultiplier) {
     auto existing = Load(artist, title, durationMs);
     CachedLyricsEntry entry;
     if (existing.ok()) {
@@ -305,6 +315,9 @@ core::Result<void> LocalCache::UpdateSelectionAndOffset(
     }
     if (activeCandidateId.has_value()) {
         entry.activeCandidateId = *activeCandidateId;
+    }
+    if (scrollSpeedMultiplier.has_value()) {
+        entry.scrollSpeedMultiplier = std::clamp(*scrollSpeedMultiplier, 0.5f, 2.0f);
     }
 
     return Save(entry);

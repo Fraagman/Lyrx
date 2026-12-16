@@ -231,6 +231,19 @@ struct SmtcMonitor::Impl : public std::enable_shared_from_this<SmtcMonitor::Impl
             }
 
             clock.UpdateFromSmtc(posMs, durationMs, status, rate, ageMs);
+            if (durationMs > 0) {
+                std::optional<core::MediaTrackInfo> updatedTrack;
+                {
+                    std::scoped_lock lock(stateMutex);
+                    if (currentTrack.has_value() && currentTrack->durationMs <= 0) {
+                        currentTrack->durationMs = durationMs;
+                        updatedTrack = currentTrack;
+                    }
+                }
+                if (updatedTrack.has_value()) {
+                    PostTrackChanged(*updatedTrack);
+                }
+            }
             PostTimelineChanged(clock.GetState());
         } catch (const winrt::hresult_error& ex) {
             core::Logger::LogHr(core::LogLevel::Warn, "SMTC", "RefreshTimelineAndPlayback", ex.code());

@@ -2,6 +2,7 @@ C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\app\AppController.cpp;C:\Users
 C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\app\AppWindow.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\lyrx_app.dir\Release\AppWindow.obj
 C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\app\DesktopPinning.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\lyrx_app.dir\Release\DesktopPinning.obj
 C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\app\FullscreenDetector.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\lyrx_app.dir\Release\FullscreenDetector.obj
+C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\app\StartupManager.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\lyrx_app.dir\Release\StartupManager.obj
 C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\app\TrayIcon.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\lyrx_app.dir\Release\TrayIcon.obj
 C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\app\UiDispatcher.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\lyrx_app.dir\Release\UiDispatcher.obj
 C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\app\WindowManager.cpp;C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\build\lyrx_app.dir\Release\WindowManager.obj

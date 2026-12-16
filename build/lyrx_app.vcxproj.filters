@@ -13,6 +13,9 @@
     <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\app\FullscreenDetector.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\app\StartupManager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="C:\Users\omrai\OneDrive\Documents\GitHub\Lyrx\src\app\TrayIcon.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

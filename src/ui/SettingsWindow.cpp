@@ -750,6 +750,21 @@ struct SettingsWindow::Impl {
             }
         });
 
+        DrawSettingCardRow("gap_ind", "Playing / Instrumental Indicator", "Shown during instrumental gaps or active playback waits", [&]() {
+            static constexpr const char* kIndicators[] = {
+                "Music Icon",
+                "Breathing Dots",
+                "Minimal Equalizer",
+                "Track Title & Artist",
+                "Hidden"};
+            int idx = std::clamp(static_cast<int>(config.visual.gapIndicatorStyle), 0, 4);
+            ImGui::SetNextItemWidth(210.0f * dpiScale);
+            if (ImGui::Combo("##gapind", &idx, kIndicators, IM_ARRAYSIZE(kIndicators))) {
+                config.visual.gapIndicatorStyle = static_cast<core::GapIndicatorStyle>(idx);
+                NotifyConfigChanged();
+            }
+        });
+
         DrawSectionTitle("3D Surface Projection (Align to Surface)");
         DrawSettingCardRow("warp_toggle", "Interactive 4-Corner Warp", "Drag corners directly onto angled wallpaper geometry", [&]() {
             if (ImGui::Button(warpAlignActive ? "Finish Alignment" : "Align to Surface")) {
@@ -853,8 +868,15 @@ struct SettingsWindow::Impl {
 
         DrawSectionTitle("Line Transitions");
         DrawSettingCardRow("trans", "Transition Animation", "Animation used when advancing to the next lyric line", [&]() {
-            static constexpr const char* kTrans[] = {"Instant Swap", "Smooth Crossfade", "Vertical Slide (Spring)"};
-            int idx = static_cast<int>(config.visual.transitionMode);
+            static constexpr const char* kTrans[] = {
+                "Instant Swap",
+                "Smooth Crossfade",
+                "Vertical Slide (Spring)",
+                "Blur Fade",
+                "Scale Pop",
+                "Horizontal Wipe",
+                "Spring Bounce"};
+            int idx = std::clamp(static_cast<int>(config.visual.transitionMode), 0, 6);
             ImGui::SetNextItemWidth(210.0f * dpiScale);
             if (ImGui::Combo("##trans", &idx, kTrans, IM_ARRAYSIZE(kTrans))) {
                 config.visual.transitionMode = static_cast<core::TransitionMode>(idx);
@@ -927,6 +949,17 @@ struct SettingsWindow::Impl {
                 NotifyConfigChanged();
             }
         });
+        if (card.showAlbumArt) {
+            DrawSettingCardRow("card_art_align", "Mini Album Art Alignment", "Placement of cover thumbnail inside card layouts", [&]() {
+                static constexpr const char* kAligns[] = {"Left", "Right", "Top", "Bottom"};
+                int idx = std::clamp(static_cast<int>(card.albumArtAlignment), 0, 3);
+                ImGui::SetNextItemWidth(210.0f * dpiScale);
+                if (ImGui::Combo("##cardartalign", &idx, kAligns, IM_ARRAYSIZE(kAligns))) {
+                    card.albumArtAlignment = static_cast<core::AlbumArtAlignment>(idx);
+                    NotifyConfigChanged();
+                }
+            });
+        }
         DrawSettingCardRow("card_border", "Hairline Border", "Crisp 1px border around card edges", [&]() {
             if (DrawPillToggle("##cardborder", &card.showHairlineBorder)) {
                 NotifyConfigChanged();
@@ -954,6 +987,15 @@ struct SettingsWindow::Impl {
             "Rank Devanagari, CJK, Hangul, Arabic ahead of romanized lyrics",
             [&]() {
                 if (DrawPillToggle("##orig_script", &config.preferOriginalScript)) {
+                    NotifyConfigChanged();
+                }
+            });
+        DrawSettingCardRow(
+            "orig_unsynced",
+            "Prefer Native Script Even If Unsynced",
+            "Allow unsynced native-script lyrics to outrank synced romanized results",
+            [&]() {
+                if (DrawPillToggle("##orig_unsynced", &config.preferNativeScriptEvenIfUnsynced)) {
                     NotifyConfigChanged();
                 }
             });
@@ -1038,12 +1080,22 @@ struct SettingsWindow::Impl {
         if (config.autoHideOnPause) {
             DrawSettingCardRow("hide_delay", "Pause Auto-Hide Delay", "Seconds before hiding after pause", [&]() {
                 float delaySec = static_cast<float>(config.autoHideDelaySec);
-                if (DrawSlimSliderFloat("##hidedelay", &delaySec, 3.0f, 120.0f, "%.0f s")) {
+                if (DrawSlimSliderFloat("##hidedelay", &delaySec, 2.0f, 120.0f, "%.0f s")) {
                     config.autoHideDelaySec = static_cast<std::uint32_t>(std::lround(delaySec));
                     NotifyConfigChanged();
                 }
             });
         }
+        DrawSettingCardRow("startup", "Start with Windows", "Launch Lyrx automatically at Windows sign-in (HKCU Run)", [&]() {
+            if (DrawPillToggle("##startup", &config.launchAtStartup)) {
+                NotifyConfigChanged();
+            }
+        });
+        DrawSettingCardRow("intro_idle", "Show Intro / Welcome Text When Idle", "Display sample lyrics when no media player session is active", [&]() {
+            if (DrawPillToggle("##introidle", &config.showIntroText)) {
+                NotifyConfigChanged();
+            }
+        });
 
         DrawSectionTitle("About & Manual Updates");
         const std::string verSub = std::format(
@@ -1075,7 +1127,7 @@ struct SettingsWindow::Impl {
                 ImGui::TextColored(ImVec4(0.95f, 0.45f, 0.45f, 1.0f), "Update check failed: %s", updateError.c_str());
             } else if (updateInfo.updateAvailable) {
                 ImGui::TextColored(ToImVec4(palette.accent), "New version available: %s", updateInfo.latestVersion.c_str());
-                if (!updateInfo.releaseUrl.empty() && ImGui::Button("Open Release Page")) {
+                if (!updateInfo.releaseUrl.empty() && ImGui::Button("Open Download")) {
                     if (callbacks.onOpenUrl) callbacks.onOpenUrl(updateInfo.releaseUrl);
                 }
                 if (!updateInfo.releaseNotes.empty()) {

@@ -11,6 +11,7 @@
 
 #include <d2d1_1.h>
 #include <d2d1_1helper.h>
+#include <d2d1effects.h>
 #include <d3d11_1.h>
 #include <dcomp.h>
 #include <dwrite_3.h>
@@ -18,7 +19,9 @@
 #include <wrl/client.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <format>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -34,6 +37,13 @@ constexpr float kPi = 3.14159265358979323846f;
 float EaseOutCubic(float t) {
     const float u = 1.0f - std::clamp(t, 0.0f, 1.0f);
     return 1.0f - u * u * u;
+}
+
+float EaseOutBack(float t) {
+    const float u = std::clamp(t, 0.0f, 1.0f) - 1.0f;
+    constexpr float c1 = 1.70158f;
+    constexpr float c3 = c1 + 1.0f;
+    return 1.0f + c3 * u * u * u + c1 * u * u;
 }
 
 D2D1_COLOR_F ToD2DColor(const core::ColorRgba& c, float opacityMult = 1.0f) {
@@ -104,6 +114,25 @@ struct D2DWindowRenderer::Impl {
     ComPtr<ID2D1Bitmap1> targetBitmap;
 
     ComPtr<ID2D1SolidColorBrush> utilBrush;
+    ComPtr<ID2D1Effect> blurTransitionEffect;
+    ComPtr<ID2D1CommandList> blurPrevCmdList;
+    ComPtr<ID2D1CommandList> blurCurrCmdList;
+    bool hasBlurPrev = false;
+    bool hasBlurCurr = false;
+
+    // Plain-text line vertical spans for click Re-Anchor hit-testing
+    struct PlainLineSpan {
+        float topDip = 0.0f;
+        float bottomDip = 0.0f;
+    };
+    std::vector<PlainLineSpan> lastPlainLineSpans;
+
+    // Smooth overlay fade state (for Auto-Hide When Paused)
+    float overlayOpacity = 1.0f;
+    float targetOverlayOpacity = 1.0f;
+    std::chrono::steady_clock::time_point lastFadeTick{};
+    bool hasLastFadeTick = false;
+    std::function<void()> onFadedOutCallback;
 
     void InvalidateLayoutCache() {
         lineLayoutCache.clear();
@@ -164,6 +193,11 @@ struct D2DWindowRenderer::Impl {
             d2dContext->SetTarget(nullptr);
         }
         utilBrush.Reset();
+        blurPrevCmdList.Reset();
+        blurCurrCmdList.Reset();
+        blurTransitionEffect.Reset();
+        hasBlurPrev = false;
+        hasBlurCurr = false;
         targetBitmap.Reset();
         swapChain.Reset();
         dcompVisual.Reset();
@@ -368,6 +402,11 @@ struct D2DWindowRenderer::Impl {
         d2dContext->CreateSolidColorBrush(
             D2D1::ColorF(1.0f, 1.0f, 1.0f, 1.0f),
             utilBrush.ReleaseAndGetAddressOf());
+        if (FAILED(d2dContext->CreateEffect(
+                CLSID_D2D1GaussianBlur,
+                blurTransitionEffect.ReleaseAndGetAddressOf()))) {
+            blurTransitionEffect.Reset();
+        }
 
         return core::Result<void>::Ok();
     }
@@ -416,27 +455,13 @@ struct D2DWindowRenderer::Impl {
     }
 
     [[nodiscard]] core::RectF EstimateContentRect(core::RectF cardBounds) const noexcept {
-        const float pad = std::clamp(visualSettings.card.paddingPx, 0.0f, 64.0f);
-        core::RectF content{
-            cardBounds.x + pad,
-            cardBounds.y + pad,
-            std::max(1.0f, cardBounds.width - pad * 2.0f),
-            std::max(1.0f, cardBounds.height - pad * 2.0f)
-        };
-        if (visualSettings.card.showAlbumArt && trackContext.thumbnail.has_value() &&
-            trackContext.thumbnail->width > 0 && trackContext.thumbnail->height > 0) {
-            const float maxArt = std::min(68.0f, content.height);
-            const float artSize = std::clamp(maxArt, 24.0f, std::max(24.0f, content.width * 0.25f));
-            if (content.width > artSize + 32.0f) {
-                const float gap = std::clamp(pad * 0.75f, 8.0f, 16.0f);
-                content.x += artSize + gap;
-                content.width = std::max(1.0f, content.width - (artSize + gap));
-            }
-        }
-        if (visualSettings.activePreset == core::PresetId::Editorial && content.width > 38.0f) {
-            content.x += 14.0f;
-            content.width -= 14.0f;
-        }
+        const bool hasArt =
+            visualSettings.card.showAlbumArt &&
+            trackContext.thumbnail.has_value() &&
+            trackContext.thumbnail->width > 0 &&
+            trackContext.thumbnail->height > 0;
+        core::RectF content{};
+        CardBackdrop::ComputeLayout(cardBounds, visualSettings, hasArt, content, nullptr);
         return content;
     }
 
@@ -509,7 +534,7 @@ struct D2DWindowRenderer::Impl {
 
                 const float subScale = std::clamp(13.0f / std::max(12.0f, visualSettings.typography.fontSize), 0.35f, 0.75f);
                 noLyricsSubLayout = textEngine.CreateLayout(
-                    "Playing \u2022 Waiting for synced lyrics",
+                    "Playing \u2014 Waiting for synced lyrics",
                     contentRect.width,
                     contentRect.height * 0.35f,
                     subScale,
@@ -533,9 +558,12 @@ struct D2DWindowRenderer::Impl {
             }
             if (!estimatedTagLayout.IsValid()) {
                 const float tagScale = std::clamp(11.0f / std::max(10.0f, visualSettings.typography.fontSize), 0.25f, 0.70f);
+                const std::string tagText = std::abs(lyricsDoc.scrollSpeedMultiplier - 1.0f) > 0.02f
+                    ? std::format("Estimated \u2022 {:.2g}x", lyricsDoc.scrollSpeedMultiplier)
+                    : std::string("Estimated scroll");
                 estimatedTagLayout = textEngine.CreateLayout(
-                    "Estimated scroll",
-                    130.0f,
+                    tagText,
+                    150.0f,
                     22.0f,
                     tagScale,
                     core::TextAlign::Right,
@@ -574,37 +602,213 @@ struct D2DWindowRenderer::Impl {
                 visualSettings,
                 colors);
         }
+
+        // Pre-bake BlurFade command lists before BeginDraw() so GPU Gaussian blur renders cleanly.
+        hasBlurPrev = false;
+        hasBlurCurr = false;
+        if (visualSettings.transitionMode == core::TransitionMode::BlurFade &&
+            anim.transitionProgress < 0.999f &&
+            blurTransitionEffect &&
+            d2dContext) {
+            const core::Vec2 logical = GetLogicalSizeDip();
+            auto bakeLine = [&](int lineIdx, const core::ColorRgba& col, ComPtr<ID2D1CommandList>& outCmd) -> bool {
+                auto it = lineLayoutCache.find(lineIdx);
+                if (it == lineLayoutCache.end() || !it->second.layout.IsValid()) {
+                    return false;
+                }
+                if (FAILED(d2dContext->CreateCommandList(outCmd.ReleaseAndGetAddressOf()))) {
+                    return false;
+                }
+                d2dContext->SetTarget(outCmd.Get());
+                d2dContext->BeginDraw();
+                d2dContext->SetTransform(D2D1::Matrix3x2F::Identity());
+                d2dContext->Clear(D2D1::ColorF(0, 0, 0, 0));
+                if (lineIdx == activeIdx) {
+                    karaokeRenderer.DrawActiveLine(
+                        d2dContext.Get(),
+                        textEngine,
+                        it->second.layout,
+                        lyricsDoc.lines[static_cast<std::size_t>(lineIdx)],
+                        it->second.wordRanges,
+                        core::Vec2{0.0f, 0.0f},
+                        anim.effectivePositionMs,
+                        visualSettings,
+                        colors,
+                        1.0f);
+                } else {
+                    textEngine.DrawTextLayout(
+                        d2dContext.Get(),
+                        it->second.layout,
+                        core::Vec2{0.0f, 0.0f},
+                        col,
+                        shadow,
+                        1.0f);
+                }
+                const HRESULT hr = d2dContext->EndDraw();
+                d2dContext->SetTarget(targetBitmap.Get());
+                if (FAILED(hr) || FAILED(outCmd->Close())) {
+                    outCmd.Reset();
+                    return false;
+                }
+                return true;
+            };
+            (void)logical;
+            if (anim.previousLineIndex >= 0 && anim.previousLineIndex < totalLines) {
+                hasBlurPrev = bakeLine(anim.previousLineIndex, colors.active, blurPrevCmdList);
+            }
+            hasBlurCurr = bakeLine(activeIdx, colors.active, blurCurrCmdList);
+        }
     }
 
-    void DrawBreathingDots(
-        const FrameAnimationState& anim,
-        const core::RectF& contentRect,
-        const EffectiveTypographyColors& colors,
-        const core::ShadowSettings& shadow) {
-        if (!utilBrush) {
+    void DrawVectorMusicNote(
+        float cx,
+        float cy,
+        float scale,
+        const core::ColorRgba& color,
+        const core::ShadowSettings& shadow,
+        float alpha) {
+        if (!utilBrush || alpha <= 0.01f) {
             return;
         }
-        const float cx = contentRect.x + contentRect.width * 0.5f;
-        const float cy = contentRect.y + contentRect.height * 0.5f;
-        const float baseRadius = std::clamp(visualSettings.typography.fontSize * 0.19f, 4.0f, 8.5f);
-        const float spacing = baseRadius * 4.0f;
 
         const float shadowRad = shadow.angleDeg * (kPi / 180.0f);
         const float sdx = std::cos(shadowRad) * shadow.offsetPx;
         const float sdy = std::sin(shadowRad) * shadow.offsetPx;
 
-        for (int i = 0; i < 3; ++i) {
-            const float x = cx + static_cast<float>(i - 1) * spacing;
-            const auto& dot = anim.breathingDots[static_cast<std::size_t>(i)];
-            const float r = baseRadius * dot.scale;
+        auto drawNotePass = [&](float ox, float oy, const D2D1_COLOR_F& col) {
+            utilBrush->SetColor(col);
 
-            if (shadow.enabled && shadow.opacity > 0.01f) {
-                utilBrush->SetColor(D2D1::ColorF(0.0f, 0.0f, 0.0f, shadow.opacity * dot.alpha * 0.7f));
-                d2dContext->FillEllipse(D2D1::Ellipse(D2D1::Point2F(x + sdx, cy + sdy), r, r), utilBrush.Get());
+            const float headRx = 4.2f * scale;
+            const float headRy = 3.1f * scale;
+            const float lx = ox + cx - 6.0f * scale;
+            const float ly = oy + cy + 5.5f * scale;
+            const float rx = ox + cx + 5.5f * scale;
+            const float ry = oy + cy + 3.5f * scale;
+
+            // Left & right slightly tilted note heads
+            const D2D1_MATRIX_3X2_F savedTransform = [&]() {
+                D2D1_MATRIX_3X2_F m{};
+                d2dContext->GetTransform(&m);
+                return m;
+            }();
+
+            d2dContext->SetTransform(D2D1::Matrix3x2F::Rotation(-18.0f, D2D1::Point2F(lx, ly)) * savedTransform);
+            d2dContext->FillEllipse(D2D1::Ellipse(D2D1::Point2F(lx, ly), headRx, headRy), utilBrush.Get());
+            d2dContext->SetTransform(D2D1::Matrix3x2F::Rotation(-18.0f, D2D1::Point2F(rx, ry)) * savedTransform);
+            d2dContext->FillEllipse(D2D1::Ellipse(D2D1::Point2F(rx, ry), headRx, headRy), utilBrush.Get());
+            d2dContext->SetTransform(savedTransform);
+
+            // Vertical stems
+            const float stemW = std::max(1.8f, 2.1f * scale);
+            const float lStemX = lx + headRx * 0.72f;
+            const float lTopY = ly - 15.0f * scale;
+            const float rStemX = rx + headRx * 0.72f;
+            const float rTopY = ry - 15.5f * scale;
+
+            d2dContext->DrawLine(D2D1::Point2F(lStemX, ly), D2D1::Point2F(lStemX, lTopY), utilBrush.Get(), stemW);
+            d2dContext->DrawLine(D2D1::Point2F(rStemX, ry), D2D1::Point2F(rStemX, rTopY), utilBrush.Get(), stemW);
+
+            // Top slanted beam
+            const float beamW = std::max(2.8f, 3.6f * scale);
+            d2dContext->DrawLine(
+                D2D1::Point2F(lStemX - stemW * 0.5f, lTopY + beamW * 0.45f),
+                D2D1::Point2F(rStemX + stemW * 0.5f, rTopY + beamW * 0.45f),
+                utilBrush.Get(),
+                beamW);
+        };
+
+        if (shadow.enabled && shadow.opacity > 0.01f) {
+            drawNotePass(sdx, sdy, D2D1::ColorF(0.0f, 0.0f, 0.0f, shadow.opacity * alpha * 0.70f));
+        }
+        drawNotePass(0.0f, 0.0f, ToD2DColor(color, alpha));
+    }
+
+    void DrawGapIndicator(
+        const FrameAnimationState& anim,
+        const core::RectF& contentRect,
+        const EffectiveTypographyColors& colors,
+        const core::ShadowSettings& shadow) {
+        const core::GapIndicatorStyle style = visualSettings.gapIndicatorStyle;
+        if (style == core::GapIndicatorStyle::Hidden || !utilBrush) {
+            return;
+        }
+
+        const float cx = contentRect.x + contentRect.width * 0.5f;
+        const float cy = contentRect.y + contentRect.height * 0.5f;
+        const float pulseWave = 0.5f + 0.5f * std::sin(anim.pulsePhase * 2.4f);
+
+        switch (style) {
+        case core::GapIndicatorStyle::MusicIcon: {
+            const float baseScale = std::clamp(visualSettings.typography.fontSize / 24.0f, 0.8f, 1.8f);
+            const float animScale = baseScale * (0.94f + 0.10f * pulseWave);
+            const float alpha = 0.68f + 0.30f * pulseWave;
+            DrawVectorMusicNote(cx, cy, animScale, colors.highlight, shadow, alpha);
+            break;
+        }
+        case core::GapIndicatorStyle::BreathingDots: {
+            const float baseRadius = std::clamp(visualSettings.typography.fontSize * 0.19f, 4.0f, 8.5f);
+            const float spacing = baseRadius * 4.0f;
+            const float shadowRad = shadow.angleDeg * (kPi / 180.0f);
+            const float sdx = std::cos(shadowRad) * shadow.offsetPx;
+            const float sdy = std::sin(shadowRad) * shadow.offsetPx;
+
+            for (int i = 0; i < 3; ++i) {
+                const float x = cx + static_cast<float>(i - 1) * spacing;
+                const auto& dot = anim.breathingDots[static_cast<std::size_t>(i)];
+                const float r = baseRadius * dot.scale;
+                if (shadow.enabled && shadow.opacity > 0.01f) {
+                    utilBrush->SetColor(D2D1::ColorF(0.0f, 0.0f, 0.0f, shadow.opacity * dot.alpha * 0.7f));
+                    d2dContext->FillEllipse(D2D1::Ellipse(D2D1::Point2F(x + sdx, cy + sdy), r, r), utilBrush.Get());
+                }
+                utilBrush->SetColor(ToD2DColor(colors.highlight, dot.alpha));
+                d2dContext->FillEllipse(D2D1::Ellipse(D2D1::Point2F(x, cy), r, r), utilBrush.Get());
             }
+            break;
+        }
+        case core::GapIndicatorStyle::MinimalEqualizer: {
+            const float barW = 4.5f;
+            const float barGap = 4.5f;
+            const float maxBarH = std::clamp(contentRect.height * 0.42f, 14.0f, 28.0f);
+            const float totalW = barW * 4.0f + barGap * 3.0f;
+            const float startX = cx - totalW * 0.5f;
 
-            utilBrush->SetColor(ToD2DColor(colors.highlight, dot.alpha));
-            d2dContext->FillEllipse(D2D1::Ellipse(D2D1::Point2F(x, cy), r, r), utilBrush.Get());
+            for (int i = 0; i < 4; ++i) {
+                const float level = anim.equalizerBars[static_cast<std::size_t>(i)];
+                const float h = std::max(4.5f, maxBarH * level);
+                const float x0 = startX + static_cast<float>(i) * (barW + barGap);
+                const float y0 = cy - h * 0.5f;
+                utilBrush->SetColor(ToD2DColor(colors.highlight, 0.72f + 0.28f * level));
+                d2dContext->FillRoundedRectangle(
+                    D2D1::RoundedRect(D2D1::RectF(x0, y0, x0 + barW, y0 + h), barW * 0.5f, barW * 0.5f),
+                    utilBrush.Get());
+            }
+            break;
+        }
+        case core::GapIndicatorStyle::TrackInfo: {
+            if (noLyricsTitleLayout.IsValid()) {
+                const float h = noLyricsTitleLayout.GetMeasuredSize().y;
+                textEngine.DrawTextLayout(
+                    d2dContext.Get(),
+                    noLyricsTitleLayout,
+                    core::Vec2{contentRect.x, cy - h * 0.5f},
+                    colors.active,
+                    shadow,
+                    0.85f);
+            } else {
+                const std::string heading = trackContext.artist.empty()
+                    ? trackContext.title
+                    : (trackContext.artist + " \u2014 " + trackContext.title);
+                auto tmp = textEngine.CreateLayout(heading, contentRect.width, contentRect.height, 0.85f, std::nullopt, true);
+                if (tmp.IsValid()) {
+                    const float h = tmp.GetMeasuredSize().y;
+                    textEngine.DrawTextLayout(
+                        d2dContext.Get(), tmp, core::Vec2{contentRect.x, cy - h * 0.5f}, colors.active, shadow, 0.85f);
+                }
+            }
+            break;
+        }
+        case core::GapIndicatorStyle::Hidden:
+            break;
         }
     }
 
@@ -614,24 +818,46 @@ struct D2DWindowRenderer::Impl {
         const EffectiveTypographyColors& colors,
         const core::ShadowSettings& shadow) {
         if (plainLineCache.empty()) {
+            lastPlainLineSpans.clear();
             return;
         }
 
-        const float lineGap = std::clamp(visualSettings.typography.fontSize * 0.35f, 6.0f, 16.0f);
-        std::vector<float> lineHeights(plainLineCache.size(), 0.0f);
-        float totalHeight = 0.0f;
-        for (std::size_t i = 0; i < plainLineCache.size(); ++i) {
+        const float baseGap = std::clamp(visualSettings.typography.fontSize * 0.35f, 6.0f, 16.0f);
+        const float stanzaExtraGap = baseGap * 1.15f;
+        const std::size_t n = plainLineCache.size();
+
+        std::vector<float> lineHeights(n, 0.0f);
+        std::vector<float> lineOffsets(n, 0.0f);
+        float cursor = 0.0f;
+        for (std::size_t i = 0; i < n; ++i) {
+            if (i > 0) {
+                cursor += baseGap;
+                if (i < lyricsDoc.lines.size() && lyricsDoc.lines[i].hasStanzaBreakBefore) {
+                    cursor += stanzaExtraGap;
+                }
+            }
+            lineOffsets[i] = cursor;
             const float h = std::max(14.0f, plainLineCache[i].GetMeasuredSize().y);
             lineHeights[i] = h;
-            totalHeight += h + lineGap;
-        }
-        if (totalHeight > lineGap) {
-            totalHeight -= lineGap;
+            cursor += h;
         }
 
-        const float scrollable = std::max(0.0f, totalHeight - contentRect.height * 0.70f);
-        const float scrollY = anim.estimatedScrollProgress * scrollable;
-        float cursorY = contentRect.y + contentRect.height * 0.15f - scrollY;
+        const int curIdx = std::clamp(anim.estimatedCurrentLineIndex, 0, static_cast<int>(n) - 1);
+        const float curLineTop = lineOffsets[static_cast<std::size_t>(curIdx)];
+        const float curLineH = lineHeights[static_cast<std::size_t>(curIdx)];
+        const float nextStep = (curIdx + 1 < static_cast<int>(n))
+                                   ? (lineOffsets[static_cast<std::size_t>(curIdx + 1)] - curLineTop)
+                                   : curLineH;
+        const float activeScrollCenter = curLineTop + curLineH * 0.5f + anim.estimatedLineFraction * nextStep;
+
+        const float focusCenterY = contentRect.y + contentRect.height * 0.44f;
+        float cursorY = focusCenterY - activeScrollCenter;
+        // Clamp so top doesn't start absurdly low on line 0 when tall block fits
+        const float minTopY = contentRect.y + contentRect.height * 0.15f - std::max(0.0f, cursor - contentRect.height * 0.70f);
+        const float maxTopY = contentRect.y + contentRect.height * 0.35f;
+        cursorY = std::clamp(cursorY, std::min(minTopY, maxTopY), maxTopY);
+
+        lastPlainLineSpans.resize(n);
 
         d2dContext->PushAxisAlignedClip(
             D2D1::RectF(
@@ -641,32 +867,34 @@ struct D2DWindowRenderer::Impl {
                 contentRect.y + contentRect.height),
             D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
 
-        const float focusCenterY = contentRect.y + contentRect.height * 0.45f;
-        for (std::size_t i = 0; i < plainLineCache.size(); ++i) {
+        for (std::size_t i = 0; i < n; ++i) {
+            const float lineY = cursorY + lineOffsets[i];
             const float h = lineHeights[i];
-            if (cursorY + h >= contentRect.y && cursorY <= contentRect.y + contentRect.height) {
-                const float lineCenterY = cursorY + h * 0.5f;
+            lastPlainLineSpans[i] = PlainLineSpan{lineY, lineY + h};
+
+            if (lineY + h >= contentRect.y && lineY <= contentRect.y + contentRect.height) {
+                const float lineCenterY = lineY + h * 0.5f;
                 const float distNorm = std::clamp(
                     std::abs(lineCenterY - focusCenterY) / std::max(1.0f, contentRect.height * 0.55f),
                     0.0f,
                     1.0f);
-                const float alpha = 1.0f - 0.52f * distNorm;
+                const bool isCurrent = (static_cast<int>(i) == curIdx);
+                const float alpha = isCurrent ? 1.0f : (0.86f - 0.46f * distNorm);
                 textEngine.DrawTextLayout(
                     d2dContext.Get(),
                     plainLineCache[i],
-                    core::Vec2{contentRect.x, cursorY},
-                    colors.active,
+                    core::Vec2{contentRect.x, lineY},
+                    isCurrent ? colors.active : colors.inactive,
                     shadow,
                     alpha);
             }
-            cursorY += h + lineGap;
         }
 
         d2dContext->PopAxisAlignedClip();
 
         if (estimatedTagLayout.IsValid() && utilBrush) {
             const core::Vec2 tagSize = estimatedTagLayout.GetMeasuredSize();
-            const float pillW = std::max(96.0f, tagSize.x + 14.0f);
+            const float pillW = std::clamp(tagSize.x + 14.0f, 96.0f, 152.0f);
             const float pillH = 18.0f;
             const float pillX = contentRect.x + contentRect.width - pillW;
             const float pillY = contentRect.y + contentRect.height - pillH;
@@ -675,16 +903,83 @@ struct D2DWindowRenderer::Impl {
                 D2D1::RoundedRect(D2D1::RectF(pillX, pillY, pillX + pillW, pillY + pillH), 9.0f, 9.0f),
                 utilBrush.Get());
 
-            const core::ColorRgba mutedTagColor{colors.inactive.r, colors.inactive.g, colors.inactive.b, 0.75f};
+            const core::ColorRgba mutedTagColor{colors.inactive.r, colors.inactive.g, colors.inactive.b, 0.78f};
             const core::ShadowSettings noShadow{false};
             textEngine.DrawTextLayout(
                 d2dContext.Get(),
                 estimatedTagLayout,
-                core::Vec2{pillX + pillW - 137.0f, pillY + 1.5f},
+                core::Vec2{pillX + pillW - 157.0f, pillY + 1.5f},
                 mutedTagColor,
                 noShadow,
                 1.0f);
         }
+    }
+
+    void DrawTransitionedActiveLine(
+        const FrameAnimationState& anim,
+        int activeIdx,
+        const CachedLineEntry& entry,
+        core::Vec2 origin,
+        float lineWidth,
+        float lineHeight,
+        const EffectiveTypographyColors& colors,
+        const core::ShadowSettings& shadow) {
+        const float t = anim.transitionProgress;
+        const auto mode = visualSettings.transitionMode;
+
+        if (mode == core::TransitionMode::BlurFade && t < 0.999f && blurTransitionEffect && hasBlurCurr && blurCurrCmdList) {
+            const float ease = EaseOutCubic(t);
+            const float blurSigma = (1.0f - ease) * 10.0f;
+            if (blurSigma > 0.35f) {
+                blurTransitionEffect->SetInput(0, blurCurrCmdList.Get());
+                blurTransitionEffect->SetValue(D2D1_GAUSSIANBLUR_PROP_STANDARD_DEVIATION, blurSigma);
+                blurTransitionEffect->SetValue(D2D1_GAUSSIANBLUR_PROP_BORDER_MODE, D2D1_BORDER_MODE_SOFT);
+                d2dContext->DrawImage(blurTransitionEffect.Get(), D2D1::Point2F(origin.x, origin.y));
+            } else {
+                karaokeRenderer.DrawActiveLine(
+                    d2dContext.Get(), textEngine, entry.layout,
+                    lyricsDoc.lines[static_cast<std::size_t>(activeIdx)], entry.wordRanges,
+                    origin, anim.effectivePositionMs, visualSettings, colors, ease);
+            }
+            return;
+        }
+
+        if (mode == core::TransitionMode::ScalePop && t < 0.999f) {
+            const float scale = 0.88f + 0.12f * EaseOutBack(t);
+            const float alpha = EaseOutCubic(t);
+            const D2D1_POINT_2F pivot = D2D1::Point2F(origin.x + lineWidth * 0.5f, origin.y + lineHeight * 0.5f);
+            D2D1_MATRIX_3X2_F saved{};
+            d2dContext->GetTransform(&saved);
+            d2dContext->SetTransform(D2D1::Matrix3x2F::Scale(scale, scale, pivot) * saved);
+            karaokeRenderer.DrawActiveLine(
+                d2dContext.Get(), textEngine, entry.layout,
+                lyricsDoc.lines[static_cast<std::size_t>(activeIdx)], entry.wordRanges,
+                origin, anim.effectivePositionMs, visualSettings, colors, alpha);
+            d2dContext->SetTransform(saved);
+            return;
+        }
+
+        if (mode == core::TransitionMode::HorizontalWipe && t < 0.999f) {
+            const float revealW = std::max(1.0f, lineWidth * EaseOutCubic(t));
+            d2dContext->PushAxisAlignedClip(
+                D2D1::RectF(origin.x - 4.0f, origin.y - 6.0f, origin.x + revealW + 4.0f, origin.y + lineHeight + 6.0f),
+                D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
+            karaokeRenderer.DrawActiveLine(
+                d2dContext.Get(), textEngine, entry.layout,
+                lyricsDoc.lines[static_cast<std::size_t>(activeIdx)], entry.wordRanges,
+                origin, anim.effectivePositionMs, visualSettings, colors, 1.0f);
+            d2dContext->PopAxisAlignedClip();
+            return;
+        }
+
+        const float fadeAlpha = (mode == core::TransitionMode::Crossfade || mode == core::TransitionMode::BlurFade)
+                                    ? EaseOutCubic(t)
+                                    : 1.0f;
+        (void)shadow;
+        karaokeRenderer.DrawActiveLine(
+            d2dContext.Get(), textEngine, entry.layout,
+            lyricsDoc.lines[static_cast<std::size_t>(activeIdx)], entry.wordRanges,
+            origin, anim.effectivePositionMs, visualSettings, colors, fadeAlpha);
     }
 
     void DrawSyncedLyrics(
@@ -709,58 +1004,59 @@ struct D2DWindowRenderer::Impl {
                 contentRect.y + contentRect.height + 4.0f),
             D2D1_ANTIALIAS_MODE_PER_PRIMITIVE);
 
+        const bool isSlideMode =
+            visualSettings.transitionMode == core::TransitionMode::VerticalSlide ||
+            visualSettings.transitionMode == core::TransitionMode::SpringBounce;
+        const bool isOverlayFadeMode =
+            visualSettings.transitionMode == core::TransitionMode::Crossfade ||
+            visualSettings.transitionMode == core::TransitionMode::BlurFade;
+
         if (visibleCount == 1) {
             auto activeIt = lineLayoutCache.find(activeIdx);
             if (activeIt != lineLayoutCache.end() && activeIt->second.layout.IsValid()) {
                 const float h = activeIt->second.layout.GetMeasuredSize().y;
                 const float centerY = contentRect.y + (contentRect.height - h) * 0.5f;
 
-                if (visualSettings.transitionMode == core::TransitionMode::Crossfade &&
-                    anim.crossfadeProgress < 1.0f &&
+                if (isOverlayFadeMode && anim.transitionProgress < 1.0f &&
                     anim.previousLineIndex >= 0 && anim.previousLineIndex < totalLines) {
-                    const float easeIn = EaseOutCubic(anim.crossfadeProgress);
+                    const float easeIn = EaseOutCubic(anim.transitionProgress);
                     const float easeOut = 1.0f - easeIn;
 
                     auto prevIt = lineLayoutCache.find(anim.previousLineIndex);
                     if (prevIt != lineLayoutCache.end() && prevIt->second.layout.IsValid()) {
                         const float ph = prevIt->second.layout.GetMeasuredSize().y;
                         const float prevY = contentRect.y + (contentRect.height - ph) * 0.5f;
-                        textEngine.DrawTextLayout(
-                            d2dContext.Get(),
-                            prevIt->second.layout,
-                            core::Vec2{contentRect.x, prevY},
-                            colors.active,
-                            shadow,
-                            easeOut);
+                        if (visualSettings.transitionMode == core::TransitionMode::BlurFade &&
+                            blurTransitionEffect && hasBlurPrev && blurPrevCmdList && easeOut > 0.05f) {
+                            const float outSigma = easeIn * 10.0f;
+                            blurTransitionEffect->SetInput(0, blurPrevCmdList.Get());
+                            blurTransitionEffect->SetValue(D2D1_GAUSSIANBLUR_PROP_STANDARD_DEVIATION, outSigma);
+                            blurTransitionEffect->SetValue(D2D1_GAUSSIANBLUR_PROP_BORDER_MODE, D2D1_BORDER_MODE_SOFT);
+                            d2dContext->PushLayer(D2D1::LayerParameters1(D2D1::InfiniteRect(), nullptr, D2D1_ANTIALIAS_MODE_PER_PRIMITIVE, D2D1::IdentityMatrix(), easeOut), nullptr);
+                            d2dContext->DrawImage(blurTransitionEffect.Get(), D2D1::Point2F(contentRect.x, prevY));
+                            d2dContext->PopLayer();
+                        } else {
+                            textEngine.DrawTextLayout(
+                                d2dContext.Get(),
+                                prevIt->second.layout,
+                                core::Vec2{contentRect.x, prevY},
+                                colors.active,
+                                shadow,
+                                easeOut);
+                        }
                     }
 
-                    karaokeRenderer.DrawActiveLine(
-                        d2dContext.Get(),
-                        textEngine,
-                        activeIt->second.layout,
-                        lyricsDoc.lines[static_cast<std::size_t>(activeIdx)],
-                        activeIt->second.wordRanges,
-                        core::Vec2{contentRect.x, centerY},
-                        anim.effectivePositionMs,
-                        visualSettings,
-                        colors,
-                        easeIn);
+                    DrawTransitionedActiveLine(
+                        anim, activeIdx, activeIt->second,
+                        core::Vec2{contentRect.x, centerY}, contentRect.width, h, colors, shadow);
                 } else {
-                    const float slideShift = (visualSettings.transitionMode == core::TransitionMode::VerticalSlide)
+                    const float slideShift = isSlideMode
                         ? (static_cast<float>(activeIdx) - anim.scrollLinePosition) * (h + lineGap)
                         : 0.0f;
 
-                    karaokeRenderer.DrawActiveLine(
-                        d2dContext.Get(),
-                        textEngine,
-                        activeIt->second.layout,
-                        lyricsDoc.lines[static_cast<std::size_t>(activeIdx)],
-                        activeIt->second.wordRanges,
-                        core::Vec2{contentRect.x, centerY - slideShift},
-                        anim.effectivePositionMs,
-                        visualSettings,
-                        colors,
-                        1.0f);
+                    DrawTransitionedActiveLine(
+                        anim, activeIdx, activeIt->second,
+                        core::Vec2{contentRect.x, centerY - slideShift}, contentRect.width, h, colors, shadow);
                 }
 
                 if (visualSettings.activePreset == core::PresetId::Editorial) {
@@ -781,7 +1077,7 @@ struct D2DWindowRenderer::Impl {
              IsSideSpine(visualSettings.orientation)) &&
             visibleCount == 2;
 
-        const float scrollIdx = (visualSettings.transitionMode == core::TransitionMode::VerticalSlide)
+        const float scrollIdx = isSlideMode
             ? anim.scrollLinePosition
             : static_cast<float>(activeIdx);
 
@@ -800,7 +1096,6 @@ struct D2DWindowRenderer::Impl {
         const int startIdx = std::max(0, activeIdx - halfSpan);
         const int endIdx = std::min(totalLines - 1, activeIdx + halfSpan);
 
-        // Position lines above activeIdx going upward, and lines below activeIdx going downward.
         std::vector<float> lineTopY(static_cast<std::size_t>(endIdx - startIdx + 1), 0.0f);
         lineTopY[static_cast<std::size_t>(activeIdx - startIdx)] = activeTopY;
 
@@ -839,27 +1134,17 @@ struct D2DWindowRenderer::Impl {
             }
 
             if (i == activeIdx) {
-                const float fadeIn = (visualSettings.transitionMode == core::TransitionMode::Crossfade)
-                    ? EaseOutCubic(anim.crossfadeProgress)
-                    : 1.0f;
-                karaokeRenderer.DrawActiveLine(
-                    d2dContext.Get(),
-                    textEngine,
-                    it->second.layout,
-                    lyricsDoc.lines[static_cast<std::size_t>(i)],
-                    it->second.wordRanges,
-                    core::Vec2{contentRect.x, y},
-                    anim.effectivePositionMs,
-                    visualSettings,
-                    colors,
-                    fadeIn);
+                DrawTransitionedActiveLine(
+                    anim, i, it->second,
+                    core::Vec2{contentRect.x, y}, contentRect.width, h, colors, shadow);
 
                 if (visualSettings.activePreset == core::PresetId::Editorial) {
+                    const float barAlpha = isOverlayFadeMode ? EaseOutCubic(anim.transitionProgress) : 1.0f;
                     cardBackdrop.DrawEditorialAccentBar(
                         d2dContext.Get(),
                         core::RectF{contentRect.x, y, contentRect.width, h},
                         colors.highlight,
-                        fadeIn);
+                        barAlpha);
                 }
             } else {
                 const int dist = std::abs(i - activeIdx);
@@ -881,6 +1166,21 @@ struct D2DWindowRenderer::Impl {
         const FrameAnimationState& anim,
         const EffectiveTypographyColors& colors,
         const core::ShadowSettings& shadow) {
+        if (overlayOpacity <= 0.005f) {
+            return;
+        }
+        const bool useFadeLayer = (overlayOpacity < 0.995f);
+        if (useFadeLayer) {
+            d2dContext->PushLayer(
+                D2D1::LayerParameters1(
+                    D2D1::InfiniteRect(),
+                    nullptr,
+                    D2D1_ANTIALIAS_MODE_PER_PRIMITIVE,
+                    D2D1::IdentityMatrix(),
+                    overlayOpacity),
+                nullptr);
+        }
+
         const core::Vec2 logical = GetLogicalSizeDip();
         const float cardMargin = (visualSettings.card.backdrop != core::CardBackdropStyle::None) ? 2.0f : 0.0f;
         const core::RectF cardBounds{
@@ -911,6 +1211,9 @@ struct D2DWindowRenderer::Impl {
                     shadow,
                     0.92f);
             }
+            if (useFadeLayer) {
+                d2dContext->PopLayer();
+            }
             return;
         }
 
@@ -937,20 +1240,65 @@ struct D2DWindowRenderer::Impl {
                         0.85f);
                 }
             }
+            if (useFadeLayer) {
+                d2dContext->PopLayer();
+            }
             return;
         }
 
         if (anim.isEstimatedScroll) {
             DrawEstimatedScrollBlock(anim, contentRect, colors, shadow);
+            if (useFadeLayer) {
+                d2dContext->PopLayer();
+            }
             return;
         }
 
         if (anim.inInstrumentalGap) {
-            DrawBreathingDots(anim, contentRect, colors, shadow);
+            DrawGapIndicator(anim, contentRect, colors, shadow);
+            if (useFadeLayer) {
+                d2dContext->PopLayer();
+            }
             return;
         }
 
         DrawSyncedLyrics(anim, contentRect, colors, shadow);
+        if (useFadeLayer) {
+            d2dContext->PopLayer();
+        }
+    }
+
+    void AdvanceOverlayFade() {
+        const auto now = std::chrono::steady_clock::now();
+        float dt = 1.0f / 60.0f;
+        if (hasLastFadeTick) {
+            dt = std::clamp(std::chrono::duration<float>(now - lastFadeTick).count(), 0.001f, 0.05f);
+        }
+        lastFadeTick = now;
+        hasLastFadeTick = true;
+
+        const float diff = targetOverlayOpacity - overlayOpacity;
+        if (std::abs(diff) <= 0.015f) {
+            overlayOpacity = targetOverlayOpacity;
+            if (overlayOpacity <= 0.005f && onFadedOutCallback) {
+                auto cb = std::move(onFadedOutCallback);
+                onFadedOutCallback = nullptr;
+                cb();
+            }
+            return;
+        }
+
+        const float speed = 4.5f; // ~220ms fade
+        if (diff > 0.0f) {
+            overlayOpacity = std::min(targetOverlayOpacity, overlayOpacity + speed * dt);
+        } else {
+            overlayOpacity = std::max(targetOverlayOpacity, overlayOpacity - speed * dt);
+            if (overlayOpacity <= 0.005f && onFadedOutCallback) {
+                auto cb = std::move(onFadedOutCallback);
+                onFadedOutCallback = nullptr;
+                cb();
+            }
+        }
     }
 };
 
@@ -1038,6 +1386,9 @@ void D2DWindowRenderer::SetTrackContext(const core::MediaTrackInfo& track) {
 void D2DWindowRenderer::SetLyricsDocument(const core::LyricsDocument& document) {
     impl_->lyricsDoc = document;
     impl_->animationEngine.SetLyricsDocument(document);
+    if (document.durationMs > 0 && impl_->trackContext.durationMs <= 0) {
+        impl_->animationEngine.SetTrackDurationMs(document.durationMs);
+    }
     impl_->InvalidateLayoutCache();
 }
 
@@ -1097,6 +1448,7 @@ core::Result<void> D2DWindowRenderer::RenderFrame() {
         return core::Result<void>::Err(core::ErrorCode::Win32Failure, "Renderer not initialized");
     }
 
+    impl_->AdvanceOverlayFade();
     impl_->animationEngine.AdvanceFrame();
     const FrameAnimationState animState = impl_->animationEngine.GetFrameState();
     const EffectiveTypographyColors colors = TextLayoutEngine::ResolveColors(
@@ -1166,15 +1518,55 @@ core::Result<void> D2DWindowRenderer::RenderFrame() {
 }
 
 bool D2DWindowRenderer::NeedsContinuousAnimation() const {
+    if (std::abs(impl_->targetOverlayOpacity - impl_->overlayOpacity) > 0.015f) {
+        return true;
+    }
     return impl_->animationEngine.NeedsContinuousAnimation() ||
            impl_->perspectiveWarp.IsDraggingCorner();
 }
 
 std::int64_t D2DWindowRenderer::GetNextWakeDelayMs() const {
+    if (std::abs(impl_->targetOverlayOpacity - impl_->overlayOpacity) > 0.015f) {
+        return 16;
+    }
     if (impl_->perspectiveWarp.IsDraggingCorner()) {
         return 16;
     }
     return impl_->animationEngine.GetNextWakeDelayMs();
+}
+
+bool D2DWindowRenderer::ReAnchorPlainAtPoint(core::Vec2 dipPoint) {
+    if (!impl_->lyricsDoc.isEstimatedScroll || impl_->lastPlainLineSpans.empty()) {
+        return false;
+    }
+    for (std::size_t i = 0; i < impl_->lastPlainLineSpans.size(); ++i) {
+        const auto& span = impl_->lastPlainLineSpans[i];
+        if (dipPoint.y >= span.topDip - 4.0f && dipPoint.y <= span.bottomDip + 4.0f) {
+            impl_->animationEngine.ReAnchorPlainAtLine(static_cast<int>(i), impl_->positionMs);
+            return true;
+        }
+    }
+    return false;
+}
+
+void D2DWindowRenderer::NudgePlainAnchor(int deltaLines) {
+    if (!impl_->lyricsDoc.isEstimatedScroll || impl_->lyricsDoc.lines.empty()) {
+        return;
+    }
+    impl_->animationEngine.NudgePlainAnchor(deltaLines, impl_->positionMs);
+}
+
+void D2DWindowRenderer::SetFadeTarget(float targetOpacity, std::function<void()> onFadedOut) {
+    impl_->targetOverlayOpacity = std::clamp(targetOpacity, 0.0f, 1.0f);
+    impl_->onFadedOutCallback = std::move(onFadedOut);
+    impl_->hasLastFadeTick = false;
+    if (impl_->targetOverlayOpacity > 0.0f && impl_->overlayOpacity < 0.05f) {
+        impl_->overlayOpacity = 0.05f;
+    }
+}
+
+float D2DWindowRenderer::GetCurrentOverlayOpacity() const noexcept {
+    return impl_->overlayOpacity;
 }
 
 } // namespace lyrx::render

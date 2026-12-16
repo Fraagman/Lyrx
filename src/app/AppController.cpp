@@ -3,6 +3,7 @@
 #include "app/AppWindow.hpp"
 #include "app/DesktopPinning.hpp"
 #include "app/FullscreenDetector.hpp"
+#include "app/StartupManager.hpp"
 #include "app/WindowManager.hpp"
 #include "config/BuiltinPresets.hpp"
 #include "config/ConfigManager.hpp"
@@ -16,6 +17,7 @@
 #include "ui/FlyoutMenu.hpp"
 #include "ui/HoverOverlay.hpp"
 #include "ui/SettingsWindow.hpp"
+#include "ui/TapToSyncHud.hpp"
 #include "ui/UpdateChecker.hpp"
 #include "ui/WarpAlignHud.hpp"
 
@@ -72,6 +74,7 @@ struct AppController::Impl {
     ui::FlyoutMenu flyoutMenu;
     ui::HoverOverlay hoverOverlay;
     ui::WarpAlignHud warpHud;
+    ui::TapToSyncHud tapToSyncHud;
     ui::UpdateChecker updateChecker;
     TrayIcon trayIcon;
 
@@ -81,6 +84,7 @@ struct AppController::Impl {
     core::PlaybackStatus currentStatus = core::PlaybackStatus::Stopped;
     std::string lastRequestedTrackKey;
 
+    bool hasDetectedMediaSession = false;
     bool hiddenByFullscreen = false;
     bool hiddenByPauseIdle = false;
     bool isPaused = false;
@@ -187,12 +191,23 @@ struct AppController::Impl {
         const auto prevFilterMode = config.sourceFilterMode;
         const auto prevFilterApps = config.sourceFilterAppIds;
         const bool prevPreferOrig = config.preferOriginalScript;
+        const bool prevPreferNativeUnsynced = config.preferNativeScriptEvenIfUnsynced;
+        const bool prevLaunchAtStartup = config.launchAtStartup;
+        const bool prevShowIntroText = config.showIntroText;
 
         config = nextConfig;
+        if (prevShowIntroText != config.showIntroText && !config.hasCompletedFirstRun && !config.showIntroText) {
+            config.hasCompletedFirstRun = true;
+        }
         sceneManager.LoadFromConfig(config);
 
         ApplyOrientationWindowSizeHint(prevOrient, config.visual.orientation);
         window.GetRenderer().SetVisualSettings(config.visual);
+
+        const bool hasMedia = !currentTrack.title.empty() || !currentTrack.artist.empty();
+        if (!hasMedia) {
+            window.GetRenderer().SetIdlePreview(config.showIntroText);
+        }
 
         const core::NativeWindowHandle hwnd = window.GetHwnd();
         if (prevClickThrough != config.clickThroughLocked) {
@@ -201,21 +216,25 @@ struct AppController::Impl {
         }
         hoverOverlay.SetEnabled(config.hoverControlsEnabled);
 
+        if (prevLaunchAtStartup != config.launchAtStartup) {
+            StartupManager::SyncStartupRegistry(config.launchAtStartup);
+        }
+
         DesktopPinning::ApplyZOrder(hwnd, config.zOrderMode);
 
         if (prevFilterMode != config.sourceFilterMode || prevFilterApps != config.sourceFilterAppIds) {
             mediaMonitor.SetSourceFilter(config.sourceFilterMode, config.sourceFilterAppIds);
         }
-        if (prevPreferOrig != config.preferOriginalScript && !currentTrack.title.empty()) {
-            lyricsEngine.RequestLyricsAsync(currentTrack, config.preferOriginalScript);
+        if ((prevPreferOrig != config.preferOriginalScript ||
+             prevPreferNativeUnsynced != config.preferNativeScriptEvenIfUnsynced) &&
+            !currentTrack.title.empty()) {
+            lyricsEngine.RequestLyricsAsync(
+                currentTrack,
+                config.preferOriginalScript,
+                config.preferNativeScriptEvenIfUnsynced);
         }
 
-        if (!config.autoHideOnPause) {
-            hiddenByPauseIdle = false;
-            window.CancelPauseAutoHideTimer();
-        } else if (isPaused && !hiddenByPauseIdle && !currentTrack.title.empty()) {
-            window.SchedulePauseAutoHideTimer(config.autoHideDelaySec * 1000u);
-        }
+        RefreshPauseAutoHideState();
         if (!config.hideInFullscreen) {
             hiddenByFullscreen = false;
         } else {
@@ -230,6 +249,66 @@ struct AppController::Impl {
         if (persist) {
             configManager.Save(config);
         }
+    }
+
+    bool IsPlainLyricsActive() const noexcept {
+        return (currentLyrics.syncKind == core::LyricsSyncKind::Plain || currentLyrics.isEstimatedScroll) &&
+               !currentLyrics.lines.empty();
+    }
+
+    void SyncHoverLyricsMeta() {
+        hoverOverlay.SetLyricsMeta(
+            currentLyrics.offsetMs,
+            currentLyrics.alternates.size(),
+            IsPlainLyricsActive(),
+            currentLyrics.scrollSpeedMultiplier);
+    }
+
+    void RefreshPauseAutoHideState() {
+        const bool hasMedia = !currentTrack.title.empty() || !currentTrack.artist.empty();
+        if (!config.autoHideOnPause || !isPaused) {
+            window.CancelPauseAutoHideTimer();
+            if (hiddenByPauseIdle) {
+                hiddenByPauseIdle = false;
+                UpdateOverlayVisibility();
+            }
+            window.GetRenderer().SetFadeTarget(1.0f);
+            return;
+        }
+        if (hasMedia || hasDetectedMediaSession) {
+            if (!hiddenByPauseIdle) {
+                window.SchedulePauseAutoHideTimer(config.autoHideDelaySec * 1000u);
+            }
+        } else {
+            window.CancelPauseAutoHideTimer();
+        }
+    }
+
+    void OpenTapToSync() {
+        if (!IsPlainLyricsActive() || currentTrack.trackKey.empty()) {
+            return;
+        }
+        hiddenByPauseIdle = false;
+        UpdateOverlayVisibility();
+        window.GetRenderer().SetFadeTarget(1.0f);
+        tapToSyncHud.Open(
+            window.GetHwnd(),
+            currentTrack,
+            currentLyrics,
+            WindowManager::GetWindowBounds(window.GetHwnd()),
+            ui::TapToSyncHud::Callbacks{
+                [this]() -> std::int64_t {
+                    return mediaMonitor.GetTimelineState().positionMs;
+                },
+                [this](std::vector<core::LyricLine> stampedLines) {
+                    if (!currentTrack.trackKey.empty() && !stampedLines.empty()) {
+                        lyricsEngine.SaveTapSyncedLrcAsync(
+                            currentTrack.trackKey,
+                            std::move(stampedLines));
+                    }
+                },
+                []() {}
+            });
     }
 
     void ApplyPreset(core::PresetId preset) {
@@ -292,7 +371,21 @@ struct AppController::Impl {
             lyricsEngine.SetTrackOffsetMs(currentTrack.trackKey, nextOffset);
             window.GetRenderer().SetLyricsDocument(currentLyrics);
             window.GetRenderer().RenderFrame();
-            hoverOverlay.SetLyricsMeta(currentLyrics.offsetMs, currentLyrics.alternates.size());
+            SyncHoverLyricsMeta();
+        };
+        cbs.onAdjustScrollSpeed = [this](float deltaSpeed) {
+            if (currentTrack.trackKey.empty()) {
+                return;
+            }
+            const float nextSpeed = std::clamp(currentLyrics.scrollSpeedMultiplier + deltaSpeed, 0.5f, 2.0f);
+            currentLyrics.scrollSpeedMultiplier = nextSpeed;
+            lyricsEngine.SetTrackScrollSpeed(currentTrack.trackKey, nextSpeed);
+            window.GetRenderer().SetLyricsDocument(currentLyrics);
+            window.GetRenderer().RenderFrame();
+            SyncHoverLyricsMeta();
+        };
+        cbs.onOpenTapToSync = [this]() {
+            OpenTapToSync();
         };
         cbs.onCycleAltLyrics = [this]() {
             if (!currentTrack.trackKey.empty()) {
@@ -416,6 +509,7 @@ struct AppController::Impl {
         state.warpAlignActive = warpHud.IsActive();
         state.clickThroughLocked = config.clickThroughLocked;
         state.hoverBarEnabled = config.hoverControlsEnabled;
+        state.plainLyricsActive = IsPlainLyricsActive();
 
         ui::FlyoutMenuCallbacks cbs;
         cbs.onSelectScene = [this](const std::string& id) {
@@ -441,6 +535,9 @@ struct AppController::Impl {
             core::AppConfig updated = config;
             updated.hoverControlsEnabled = !updated.hoverControlsEnabled;
             ApplyConfigLive(updated, true);
+        };
+        cbs.onOpenTapToSync = [this]() {
+            OpenTapToSync();
         };
         cbs.onOpenSettings = [this]() {
             settingsWindow.OpenOrFocus(window.GetHwnd(), config);
@@ -473,8 +570,12 @@ void AppController::Initialize() {
         WindowManager::EnsureOnScreen(impl_->window.GetHwnd());
     }
 
+    if (impl_->config.launchAtStartup) {
+        StartupManager::SyncStartupRegistry(true);
+    }
+
     impl_->window.GetRenderer().SetVisualSettings(impl_->config.visual);
-    impl_->window.GetRenderer().SetIdlePreview(true);
+    impl_->window.GetRenderer().SetIdlePreview(impl_->config.showIntroText);
     impl_->window.GetRenderer().RenderFrame();
 
     WindowManager::SetClickThroughLocked(impl_->window.GetHwnd(), impl_->config.clickThroughLocked);
@@ -506,6 +607,7 @@ void AppController::Shutdown() {
         return;
     }
     impl_->SaveBoundsForCurrentMonitor();
+    impl_->tapToSyncHud.Close();
     impl_->flyoutMenu.Close();
     impl_->settingsWindow.Close();
     impl_->hoverOverlay.Shutdown();
@@ -519,32 +621,48 @@ void AppController::OnTrackChanged(const core::MediaTrackInfo& track) {
     impl_->window.GetRenderer().SetTrackContext(track);
 
     const bool hasMedia = !track.title.empty() || !track.artist.empty();
-    impl_->window.GetRenderer().SetIdlePreview(!hasMedia);
+    if (hasMedia) {
+        impl_->hasDetectedMediaSession = true;
+        if (EvaluateFirstRunIntroTransition(impl_->config)) {
+            impl_->configManager.Save(impl_->config);
+            impl_->settingsWindow.SyncConfig(impl_->config);
+        }
+    }
+    impl_->window.GetRenderer().SetIdlePreview(!hasMedia && impl_->config.showIntroText);
     impl_->hoverOverlay.SetTrackInfo(track, impl_->currentStatus);
 
     if (!hasMedia) {
         impl_->lastRequestedTrackKey.clear();
         impl_->currentLyrics = core::LyricsDocument{};
         impl_->window.GetRenderer().SetLyricsDocument(impl_->currentLyrics);
-        impl_->hoverOverlay.SetLyricsMeta(0, 0);
-        impl_->trayIcon.UpdateTooltip(L"Lyrx — Waiting for media");
+        impl_->SyncHoverLyricsMeta();
+        impl_->trayIcon.UpdateTooltip(L"Lyrx \u2014 Waiting for media");
+        impl_->RefreshPauseAutoHideState();
         impl_->window.GetRenderer().RenderFrame();
         impl_->window.UpdateTimerState();
         return;
     }
 
     const std::string tipUtf8 = track.artist.empty()
-                                    ? ("Lyrx — " + track.title)
-                                    : ("Lyrx — " + track.artist + " - " + track.title);
+                                    ? ("Lyrx \u2014 " + track.title)
+                                    : ("Lyrx \u2014 " + track.artist + " - " + track.title);
     impl_->trayIcon.UpdateTooltip(Utf8ToWide(tipUtf8));
 
     if (track.trackKey != impl_->lastRequestedTrackKey) {
         impl_->lastRequestedTrackKey = track.trackKey;
         impl_->currentLyrics = core::LyricsDocument{};
         impl_->window.GetRenderer().SetLyricsDocument(impl_->currentLyrics);
-        impl_->lyricsEngine.RequestLyricsAsync(track, impl_->config.preferOriginalScript);
+        impl_->SyncHoverLyricsMeta();
+        impl_->lyricsEngine.RequestLyricsAsync(
+            track,
+            impl_->config.preferOriginalScript,
+            impl_->config.preferNativeScriptEvenIfUnsynced);
+    } else if (track.durationMs > 0 && impl_->currentLyrics.durationMs <= 0) {
+        impl_->currentLyrics.durationMs = track.durationMs;
+        impl_->window.GetRenderer().SetLyricsDocument(impl_->currentLyrics);
     }
 
+    impl_->RefreshPauseAutoHideState();
     impl_->window.GetRenderer().RenderFrame();
     impl_->window.UpdateTimerState();
 }
@@ -556,15 +674,15 @@ void AppController::OnTimelineChanged(const core::TimelineState& timeline) {
         if (impl_->pausedSince.time_since_epoch().count() == 0) {
             impl_->pausedSince = std::chrono::steady_clock::now();
         }
-        if (impl_->config.autoHideOnPause && !impl_->hiddenByPauseIdle && !impl_->currentTrack.title.empty()) {
-            impl_->window.SchedulePauseAutoHideTimer(impl_->config.autoHideDelaySec * 1000u);
-        }
     } else {
+        impl_->hasDetectedMediaSession = true;
         impl_->pausedSince = {};
-        impl_->hiddenByPauseIdle = false;
-        impl_->window.CancelPauseAutoHideTimer();
-        impl_->UpdateOverlayVisibility();
+        if (EvaluateFirstRunIntroTransition(impl_->config)) {
+            impl_->configManager.Save(impl_->config);
+            impl_->settingsWindow.SyncConfig(impl_->config);
+        }
     }
+    impl_->RefreshPauseAutoHideState();
 
     impl_->hoverOverlay.SetTrackInfo(impl_->currentTrack, timeline.status);
     impl_->window.GetRenderer().UpdatePlaybackClock(timeline.positionMs, timeline.status);
@@ -579,8 +697,11 @@ void AppController::OnLyricsReady(const core::LyricsDocument& document) {
         return;
     }
     impl_->currentLyrics = document;
-    impl_->window.GetRenderer().SetLyricsDocument(document);
-    impl_->hoverOverlay.SetLyricsMeta(document.offsetMs, document.alternates.size());
+    if (impl_->currentLyrics.durationMs <= 0 && impl_->currentTrack.durationMs > 0) {
+        impl_->currentLyrics.durationMs = impl_->currentTrack.durationMs;
+    }
+    impl_->window.GetRenderer().SetLyricsDocument(impl_->currentLyrics);
+    impl_->SyncHoverLyricsMeta();
     impl_->window.GetRenderer().RenderFrame();
     impl_->window.UpdateTimerState();
 }
@@ -625,9 +746,17 @@ void AppController::OnForegroundOrDesktopChanged() {
 }
 
 void AppController::OnPauseAutoHideTimerFired() {
-    if (impl_->config.autoHideOnPause && impl_->isPaused && !impl_->currentTrack.title.empty()) {
-        impl_->hiddenByPauseIdle = true;
-        impl_->UpdateOverlayVisibility();
+    const bool hasMedia = !impl_->currentTrack.title.empty() || !impl_->currentTrack.artist.empty();
+    if (impl_->config.autoHideOnPause &&
+        impl_->isPaused &&
+        (hasMedia || impl_->hasDetectedMediaSession)) {
+        impl_->window.GetRenderer().SetFadeTarget(0.0f, [this]() {
+            if (impl_->config.autoHideOnPause && impl_->isPaused) {
+                impl_->hiddenByPauseIdle = true;
+                impl_->UpdateOverlayVisibility();
+            }
+        });
+        impl_->window.UpdateTimerState();
     }
 }
 
@@ -651,6 +780,7 @@ void AppController::OnOpenSettings() {
 void AppController::OnSystemThemeChanged() {
     impl_->trayIcon.RefreshThemeIcon();
     impl_->hoverOverlay.RefreshTheme();
+    impl_->tapToSyncHud.RefreshTheme();
 }
 
 void AppController::OnDisplayChanged() {
@@ -676,6 +806,37 @@ bool AppController::HandleWarpMouseUp(core::Vec2 dipPoint) {
 
 bool AppController::HandleWarpKeyDown(std::uint32_t virtualKey) {
     return impl_->warpHud.OnKeyDown(impl_->window.GetRenderer(), virtualKey);
+}
+
+bool AppController::HandlePlainLineClick(core::Vec2 dipPoint) {
+    if (!impl_->IsPlainLyricsActive()) {
+        return false;
+    }
+    if (!impl_->window.GetRenderer().ReAnchorPlainAtPoint(dipPoint)) {
+        return false;
+    }
+    impl_->window.GetRenderer().RenderFrame();
+    impl_->window.UpdateTimerState();
+    return true;
+}
+
+bool AppController::OnMouseWheel(int lineDelta) {
+    if (!impl_->IsPlainLyricsActive() || lineDelta == 0) {
+        return false;
+    }
+    impl_->window.GetRenderer().NudgePlainAnchor(lineDelta);
+    impl_->window.GetRenderer().RenderFrame();
+    impl_->window.UpdateTimerState();
+    return true;
+}
+
+bool AppController::EvaluateFirstRunIntroTransition(core::AppConfig& config) {
+    if (config.hasCompletedFirstRun) {
+        return false;
+    }
+    config.hasCompletedFirstRun = true;
+    config.showIntroText = false;
+    return true;
 }
 
 bool AppController::IsClickThroughLocked() const noexcept {

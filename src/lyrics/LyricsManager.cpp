@@ -6,12 +6,16 @@
 #include "lyrics/LrclibClient.hpp"
 #include "lyrics/LyricsParser.hpp"
 #include "lyrics/ScriptScorer.hpp"
+#include "media/MetadataSanitizer.hpp"
 
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <condition_variable>
 #include <cstdint>
 #include <deque>
+#include <filesystem>
+#include <fstream>
 #include <functional>
 #include <mutex>
 #include <optional>
@@ -44,6 +48,7 @@ struct SessionTrackData {
     std::vector<SessionCandidate> candidates;
     std::size_t activeIndex = 0;
     std::int32_t offsetMs = 0;
+    float scrollSpeedMultiplier = 1.0f;
     bool fromLocal = false;
 
     [[nodiscard]] core::LyricsDocument BuildActiveDocument() const {
@@ -51,12 +56,20 @@ struct SessionTrackData {
             core::LyricsDocument empty;
             empty.trackKey = track.trackKey;
             empty.offsetMs = offsetMs;
+            empty.durationMs = track.durationMs;
+            empty.scrollSpeedMultiplier = scrollSpeedMultiplier;
             return empty;
         }
 
         core::LyricsDocument doc = candidates[activeIndex].document;
         doc.trackKey = track.trackKey;
         doc.offsetMs = offsetMs;
+        doc.scrollSpeedMultiplier = scrollSpeedMultiplier;
+        if (doc.durationMs <= 0) {
+            doc.durationMs = (candidates[activeIndex].info.durationMs > 0)
+                                 ? candidates[activeIndex].info.durationMs
+                                 : track.durationMs;
+        }
         doc.activeCandidateId = candidates[activeIndex].info.id;
         doc.alternates.clear();
         doc.alternates.reserve(candidates.size());
@@ -66,6 +79,23 @@ struct SessionTrackData {
         return doc;
     }
 };
+
+std::string SanitizeFilenameComponent(std::string_view input) {
+    std::string out;
+    out.reserve(input.size());
+    for (unsigned char ch : input) {
+        if (ch < 0x20 || ch == '<' || ch == '>' || ch == ':' || ch == '"' ||
+            ch == '/' || ch == '\\' || ch == '|' || ch == '?' || ch == '*') {
+            out.push_back('_');
+        } else {
+            out.push_back(static_cast<char>(ch));
+        }
+    }
+    while (!out.empty() && (out.back() == ' ' || out.back() == '.')) {
+        out.pop_back();
+    }
+    return out;
+}
 
 } // namespace
 
@@ -90,6 +120,7 @@ struct LyricsManager::Impl : public std::enable_shared_from_this<LyricsManager::
     std::mutex activeTrackMutex;
     std::string activeRequestTrackKey;
     bool activePreferOriginalScript = true;
+    bool activePreferNativeEvenIfUnsynced = false;
 
     std::mutex sessionMutex;
     std::unordered_map<std::string, SessionTrackData> sessionsByTrackKey;
@@ -146,7 +177,8 @@ struct LyricsManager::Impl : public std::enable_shared_from_this<LyricsManager::
         std::uint64_t seq,
         std::shared_ptr<std::atomic<bool>> cancelFlag,
         core::MediaTrackInfo track,
-        bool preferOriginalScript) {
+        bool preferOriginalScript,
+        bool preferNativeEvenIfUnsynced) {
         if (IsCancelled(seq, cancelFlag)) {
             return;
         }
@@ -161,9 +193,10 @@ struct LyricsManager::Impl : public std::enable_shared_from_this<LyricsManager::
 
         PostStatusChanged(track.trackKey, true, "Searching...");
 
-        // Read existing cache entry once to recover any persisted offset/candidate choice.
+        // Read existing cache entry once to recover any persisted offset/speed/candidate choice.
         const auto existingCache = localCache.Load(track.artist, track.title, track.durationMs);
         const std::int32_t persistedOffset = existingCache.ok() ? existingCache.value().offsetMs : 0;
+        const float persistedSpeed = existingCache.ok() ? existingCache.value().scrollSpeedMultiplier : 1.0f;
         const std::string persistedCandidateId = existingCache.ok() ? existingCache.value().activeCandidateId : std::string{};
 
         // 1. Local lyrics folder override.
@@ -175,6 +208,7 @@ struct LyricsManager::Impl : public std::enable_shared_from_this<LyricsManager::
             SessionTrackData session;
             session.track = track;
             session.offsetMs = persistedOffset;
+            session.scrollSpeedMultiplier = persistedSpeed;
             session.fromLocal = true;
 
             for (auto& lc : localRes.value().candidates) {
@@ -216,6 +250,7 @@ struct LyricsManager::Impl : public std::enable_shared_from_this<LyricsManager::
             SessionTrackData session;
             session.track = track;
             session.offsetMs = cached.offsetMs;
+            session.scrollSpeedMultiplier = cached.scrollSpeedMultiplier;
             session.fromLocal = false;
 
             std::vector<CandidateScoreInput> scoreInputs;
@@ -228,6 +263,8 @@ struct LyricsManager::Impl : public std::enable_shared_from_this<LyricsManager::
                     cc.info.script,
                     cc.info.durationMs,
                     false,
+                    false,
+                    1.0,
                     false
                 });
             }
@@ -244,7 +281,8 @@ struct LyricsManager::Impl : public std::enable_shared_from_this<LyricsManager::
                 }
             }
             if (!matchedPersisted && !scoreInputs.empty()) {
-                const auto ranked = ScriptScorer::RankCandidates(scoreInputs, track.durationMs, preferOriginalScript);
+                const auto ranked = ScriptScorer::RankCandidates(
+                    scoreInputs, track.durationMs, preferOriginalScript, preferNativeEvenIfUnsynced);
                 if (!ranked.empty()) {
                     chosenIdx = ranked.front();
                 }
@@ -257,8 +295,8 @@ struct LyricsManager::Impl : public std::enable_shared_from_this<LyricsManager::
                 sessionsByTrackKey[track.trackKey] = std::move(session);
             }
 
-            LYRX_LOG_INFO("Lyrics", "Loaded cached lyrics for '{}' (candidate={}, offset={}ms)",
-                          track.trackKey, doc.activeCandidateId, doc.offsetMs);
+            LYRX_LOG_INFO("Lyrics", "Loaded cached lyrics for '{}' (candidate={}, offset={}ms, speed={:.2f}x)",
+                          track.trackKey, doc.activeCandidateId, doc.offsetMs, doc.scrollSpeedMultiplier);
             PostStatusChanged(track.trackKey, false, doc.isEstimatedScroll ? "Estimated scroll" : "Cached");
             PostLyricsReady(std::move(doc));
             return;
@@ -268,27 +306,72 @@ struct LyricsManager::Impl : public std::enable_shared_from_this<LyricsManager::
             return;
         }
 
-        // 3. LRCLIB online fetch (/api/get + /api/search for native script & alternate candidates).
-        std::vector<LrclibRecord> rawRecords;
-        auto exactRes = lrclibClient.GetExact(track, *cancelFlag);
-        if (IsCancelled(seq, cancelFlag)) {
-            return;
-        }
-        if (exactRes.ok()) {
-            rawRecords.push_back(std::move(exactRes.value()));
+        // 3. 3-Pass LRCLIB online fetch:
+        //    Pass (a): /api/get with cleaned title + primary artist
+        //    Pass (b): if 404 or only plainLyrics returned, /api/search?track_name=...&artist_name=...
+        //    Pass (c): if still no synced result, /api/search?q=<clean_title> with fuzzy matching & +/-12s tolerance
+        core::MediaTrackInfo queryTrack = track;
+        const std::string primaryArtist = media::MetadataSanitizer::ExtractPrimaryArtist(track.artist);
+        if (!primaryArtist.empty()) {
+            queryTrack.artist = primaryArtist;
         }
 
-        auto searchRes = lrclibClient.Search(track, *cancelFlag);
+        std::vector<LrclibRecord> rawRecords;
+        auto appendRecord = [&](LrclibRecord&& rec) {
+            const bool duplicate = std::any_of(rawRecords.begin(), rawRecords.end(), [&](const LrclibRecord& existing) {
+                return existing.id != 0 && existing.id == rec.id;
+            });
+            if (!duplicate) {
+                rawRecords.push_back(std::move(rec));
+            }
+        };
+        auto hasAnySynced = [&]() {
+            return std::any_of(rawRecords.begin(), rawRecords.end(), [](const LrclibRecord& r) {
+                return !r.lyricsfileYaml.empty() || !r.syncedLyrics.empty();
+            });
+        };
+
+        auto exactRes = lrclibClient.GetExact(queryTrack, *cancelFlag);
         if (IsCancelled(seq, cancelFlag)) {
             return;
         }
-        if (searchRes.ok()) {
-            for (auto& rec : searchRes.value()) {
-                const bool duplicate = std::any_of(rawRecords.begin(), rawRecords.end(), [&](const LrclibRecord& existing) {
-                    return existing.id != 0 && existing.id == rec.id;
-                });
-                if (!duplicate) {
-                    rawRecords.push_back(std::move(rec));
+        bool exactNeedsSearch = !exactRes.ok();
+        if (exactRes.ok()) {
+            const bool exactOnlyPlain = exactRes.value().lyricsfileYaml.empty() && exactRes.value().syncedLyrics.empty();
+            exactNeedsSearch = exactOnlyPlain;
+            appendRecord(std::move(exactRes.value()));
+        }
+
+        if (exactNeedsSearch || preferOriginalScript) {
+            auto searchRes = lrclibClient.Search(queryTrack, *cancelFlag);
+            if (IsCancelled(seq, cancelFlag)) {
+                return;
+            }
+            if (searchRes.ok()) {
+                for (auto& rec : searchRes.value()) {
+                    appendRecord(std::move(rec));
+                }
+            }
+        }
+
+        bool usedFuzzyPass = false;
+        if (!hasAnySynced()) {
+            usedFuzzyPass = true;
+            auto fuzzyRes = lrclibClient.SearchByQuery(queryTrack.title, *cancelFlag);
+            if (IsCancelled(seq, cancelFlag)) {
+                return;
+            }
+            if (fuzzyRes.ok()) {
+                for (auto& rec : fuzzyRes.value()) {
+                    const double sim = ScriptScorer::ComputeFuzzyTitleSimilarity(queryTrack.title, rec.trackName);
+                    if (sim < 0.50) {
+                        continue;
+                    }
+                    if (track.durationMs > 0 && rec.durationMs > 0 &&
+                        std::abs(rec.durationMs - track.durationMs) > ScriptScorer::kWideDurationToleranceMs) {
+                        continue;
+                    }
+                    appendRecord(std::move(rec));
                 }
             }
         }
@@ -309,7 +392,11 @@ struct LyricsManager::Impl : public std::enable_shared_from_this<LyricsManager::
 
             core::LyricsDocument doc = std::move(docRes.value());
             doc.trackKey = track.trackKey;
+            if (doc.durationMs <= 0) {
+                doc.durationMs = parseDuration;
+            }
             const core::ScriptType script = ScriptScorer::DetectDocumentScript(doc);
+            const double titleSim = ScriptScorer::ComputeFuzzyTitleSimilarity(queryTrack.title, rec.trackName);
 
             core::LyricsCandidateInfo info;
             info.id = "lrclib:" + std::to_string(rec.id);
@@ -326,7 +413,9 @@ struct LyricsManager::Impl : public std::enable_shared_from_this<LyricsManager::
                 info.script,
                 info.durationMs,
                 rec.fromExactGet,
-                rec.instrumental
+                rec.instrumental,
+                titleSim,
+                usedFuzzyPass
             });
             parsedCandidates.push_back(SessionCandidate{std::move(info), std::move(doc)});
         }
@@ -340,17 +429,20 @@ struct LyricsManager::Impl : public std::enable_shared_from_this<LyricsManager::
             core::LyricsDocument empty;
             empty.trackKey = track.trackKey;
             empty.offsetMs = persistedOffset;
+            empty.durationMs = track.durationMs;
+            empty.scrollSpeedMultiplier = persistedSpeed;
             PostStatusChanged(track.trackKey, false, "No lyrics found");
             PostLyricsReady(std::move(empty));
             return;
         }
 
         const auto rankedIndices = ScriptScorer::RankCandidates(
-            scoreInputs, track.durationMs, preferOriginalScript);
+            scoreInputs, track.durationMs, preferOriginalScript, preferNativeEvenIfUnsynced);
 
         SessionTrackData session;
         session.track = track;
         session.offsetMs = persistedOffset;
+        session.scrollSpeedMultiplier = persistedSpeed;
         session.fromLocal = false;
         session.candidates.reserve(rankedIndices.size());
         for (std::size_t idx : rankedIndices) {
@@ -375,6 +467,7 @@ struct LyricsManager::Impl : public std::enable_shared_from_this<LyricsManager::
         cacheEntry.title = track.title;
         cacheEntry.durationBucket = LocalCache::ComputeDurationBucket(track.durationMs);
         cacheEntry.offsetMs = session.offsetMs;
+        cacheEntry.scrollSpeedMultiplier = session.scrollSpeedMultiplier;
         cacheEntry.activeCandidateId = session.candidates[session.activeIndex].info.id;
         cacheEntry.candidates.reserve(session.candidates.size());
         for (const auto& sc : session.candidates) {
@@ -388,9 +481,9 @@ struct LyricsManager::Impl : public std::enable_shared_from_this<LyricsManager::
             sessionsByTrackKey[track.trackKey] = std::move(session);
         }
 
-        LYRX_LOG_INFO("Lyrics", "Fetched {} LRCLIB candidate(s) for '{}'; selected={} ({})",
+        LYRX_LOG_INFO("Lyrics", "Fetched {} LRCLIB candidate(s) for '{}'; selected={} ({}, dur={}ms)",
                       doc.alternates.size(), track.trackKey, doc.activeCandidateId,
-                      SyncKindShortLabel(doc.syncKind));
+                      SyncKindShortLabel(doc.syncKind), doc.durationMs);
         PostStatusChanged(track.trackKey, false, doc.isEstimatedScroll ? "Estimated scroll" : "LRCLIB");
         PostLyricsReady(std::move(doc));
     }
@@ -460,17 +553,22 @@ void LyricsManager::Stop() {
     }
 }
 
-void LyricsManager::RequestLyricsAsync(const core::MediaTrackInfo& track, bool preferOriginalScript) {
+void LyricsManager::RequestLyricsAsync(
+    const core::MediaTrackInfo& track,
+    bool preferOriginalScript,
+    bool preferNativeEvenIfUnsynced) {
     {
         std::scoped_lock lock(impl_->activeTrackMutex);
         if (!track.trackKey.empty() &&
             track.trackKey == impl_->activeRequestTrackKey &&
-            preferOriginalScript == impl_->activePreferOriginalScript) {
+            preferOriginalScript == impl_->activePreferOriginalScript &&
+            preferNativeEvenIfUnsynced == impl_->activePreferNativeEvenIfUnsynced) {
             // Avoid restarting the pipeline when SMTC fires a second OnTrackChanged with decoded album art.
             return;
         }
         impl_->activeRequestTrackKey = track.trackKey;
         impl_->activePreferOriginalScript = preferOriginalScript;
+        impl_->activePreferNativeEvenIfUnsynced = preferNativeEvenIfUnsynced;
     }
 
     const std::uint64_t seq = impl_->latestRequestSeq.fetch_add(1, std::memory_order_acq_rel) + 1;
@@ -485,9 +583,9 @@ void LyricsManager::RequestLyricsAsync(const core::MediaTrackInfo& track, bool p
     impl_->lrclibClient.CancelActiveRequests();
 
     auto weak = impl_->weak_from_this();
-    impl_->EnqueueTask([weak, seq, cancelFlag = std::move(newFlag), track, preferOriginalScript]() mutable {
+    impl_->EnqueueTask([weak, seq, cancelFlag = std::move(newFlag), track, preferOriginalScript, preferNativeEvenIfUnsynced]() mutable {
         if (auto self = weak.lock()) {
-            self->ProcessLyricsRequest(seq, std::move(cancelFlag), std::move(track), preferOriginalScript);
+            self->ProcessLyricsRequest(seq, std::move(cancelFlag), std::move(track), preferOriginalScript, preferNativeEvenIfUnsynced);
         }
     });
 }
@@ -581,6 +679,123 @@ void LyricsManager::SetTrackOffsetMs(const std::string& trackKey, std::int32_t o
             trackInfo.durationMs,
             offsetMs,
             std::nullopt);
+    });
+}
+
+void LyricsManager::SetTrackScrollSpeed(const std::string& trackKey, float speedMultiplier) {
+    if (trackKey.empty()) {
+        return;
+    }
+
+    const float clampedSpeed = std::clamp(speedMultiplier, 0.5f, 2.0f);
+    core::MediaTrackInfo trackInfo;
+    std::optional<core::LyricsDocument> updatedDoc;
+    {
+        std::scoped_lock lock(impl_->sessionMutex);
+        auto it = impl_->sessionsByTrackKey.find(trackKey);
+        if (it == impl_->sessionsByTrackKey.end()) {
+            return;
+        }
+        it->second.scrollSpeedMultiplier = clampedSpeed;
+        trackInfo = it->second.track;
+        updatedDoc = it->second.BuildActiveDocument();
+    }
+
+    if (updatedDoc.has_value()) {
+        impl_->PostLyricsReady(std::move(*updatedDoc));
+    }
+
+    auto weak = impl_->weak_from_this();
+    impl_->EnqueueTask([weak, trackInfo = std::move(trackInfo), clampedSpeed]() {
+        auto self = weak.lock();
+        if (!self) {
+            return;
+        }
+        self->localCache.UpdateSelectionAndOffset(
+            trackInfo.artist,
+            trackInfo.title,
+            trackInfo.durationMs,
+            std::nullopt,
+            std::nullopt,
+            clampedSpeed);
+    });
+}
+
+void LyricsManager::SaveTapSyncedLrcAsync(
+    const std::string& trackKey,
+    std::vector<core::LyricLine> stampedLines) {
+    if (trackKey.empty() || stampedLines.empty()) {
+        return;
+    }
+
+    auto weak = impl_->weak_from_this();
+    impl_->EnqueueTask([weak, trackKey, stampedLines = std::move(stampedLines)]() {
+        auto self = weak.lock();
+        if (!self || !self->running.load(std::memory_order_relaxed)) {
+            return;
+        }
+
+        core::MediaTrackInfo trackInfo;
+        {
+            std::scoped_lock lock(self->sessionMutex);
+            auto it = self->sessionsByTrackKey.find(trackKey);
+            if (it == self->sessionsByTrackKey.end()) {
+                return;
+            }
+            trackInfo = it->second.track;
+        }
+
+        const std::filesystem::path dir = self->localLoader.GetLocalDir();
+        std::error_code ec;
+        std::filesystem::create_directories(dir, ec);
+        if (ec) {
+            LYRX_LOG_ERROR("Lyrics", "Failed to create local_lyrics dir for Tap-to-Sync");
+            return;
+        }
+
+        const std::string safeArtist = SanitizeFilenameComponent(trackInfo.artist);
+        const std::string safeTitle = SanitizeFilenameComponent(trackInfo.title);
+        const std::string baseName = safeArtist.empty() ? safeTitle : (safeArtist + " - " + safeTitle);
+        if (baseName.empty()) {
+            return;
+        }
+
+        const std::filesystem::path outPath = dir / std::filesystem::path(baseName + ".lrc");
+        const std::string lrcPayload = LyricsParser::FormatLrc(stampedLines, trackInfo.title, trackInfo.artist);
+        {
+            std::ofstream out(outPath, std::ios::binary | std::ios::trunc);
+            if (!out.is_open()) {
+                LYRX_LOG_ERROR("Lyrics", "Failed to write Tap-to-Sync LRC file");
+                return;
+            }
+            out.write(lrcPayload.data(), static_cast<std::streamsize>(lrcPayload.size()));
+            out.flush();
+        }
+
+        LYRX_LOG_INFO("Lyrics", "Saved Tap-to-Sync LRC: {} ({} lines)", outPath.string(), stampedLines.size());
+
+        // Reload immediately as synced local lyrics.
+        if (auto localRes = self->localLoader.LoadForTrack(trackInfo);
+            localRes.ok() && !localRes.value().candidates.empty()) {
+            SessionTrackData session;
+            session.track = trackInfo;
+            session.offsetMs = 0;
+            session.scrollSpeedMultiplier = 1.0f;
+            session.fromLocal = true;
+            for (auto& lc : localRes.value().candidates) {
+                session.candidates.push_back(SessionCandidate{
+                    std::move(lc.info),
+                    std::move(lc.document)
+                });
+            }
+            core::LyricsDocument doc = session.BuildActiveDocument();
+            {
+                std::scoped_lock lock(self->sessionMutex);
+                self->sessionsByTrackKey[trackKey] = std::move(session);
+            }
+            self->PostStatusChanged(trackKey, false, "Local (Tap-Synced)");
+            self->PostLyricsReady(std::move(doc));
+        }
     });
 }
 

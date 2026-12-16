@@ -172,6 +172,14 @@ struct FlyoutMenu::Impl {
             r.actionCode = 3;
             addItem(std::move(r));
         }
+        if (state.plainLyricsActive) {
+            MenuRow r;
+            r.kind = MenuRow::Kind::Action;
+            r.label = L"Tap-to-Sync Lyrics...";
+            r.glyph = L"\uEC57";
+            r.actionCode = 6;
+            addItem(std::move(r));
+        }
 
         addDivider();
 
@@ -445,6 +453,7 @@ struct FlyoutMenu::Impl {
             case 3: if (cbs.onToggleHoverBar) cbs.onToggleHoverBar(); break;
             case 4: if (cbs.onOpenSettings) cbs.onOpenSettings(); break;
             case 5: if (cbs.onExit) cbs.onExit(); break;
+            case 6: if (cbs.onOpenTapToSync) cbs.onOpenTapToSync(); break;
             default: break;
             }
         }
